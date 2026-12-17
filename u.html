@@ -8,10 +8,15 @@
   <meta name="description" content="A visitor profile on r/PranjalSapkota, the portfolio of Pranjal Sapkota.">
   <meta property="og:title" content="r/PranjalSapkota">
   <meta name="theme-color" content="#0b1416">
-  <link rel="icon" type="image/x-icon" href="images/favicon.ico">
+  <link rel="icon" type="image/png" href="images/favicon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+  <link rel="icon" type="image/x-icon" sizes="any" href="images/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png">
   <script>
     /* Apply the saved theme before first paint to avoid a flash. Dark is the default. */
     try { document.documentElement.setAttribute("data-theme", localStorage.getItem("rps:theme") === "light" ? "light" : "dark"); } catch (e) { }
+    /* Same for the desktop left-rail state (collapsed strip), so the layout does not jump. */
+    try { if (localStorage.getItem("rps:rail") === "collapsed") document.documentElement.setAttribute("data-rail", "collapsed"); } catch (e) { }
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

@@ -105,11 +105,21 @@ main:focus { outline: none; }
   height: 56px; display: flex; align-items: center; gap: 8px; padding: 0 16px;
   background: var(--bg); border-bottom: 1px solid var(--border-faint);
 }
-.menu-btn { display: none; }
+.topbar .menu-btn { display: none; }   /* desktop: the rail toggle on the rail border replaces the hamburger */
 .logo { display: inline-flex; align-items: center; flex: none; gap: 8px; min-width: 240px; color: var(--text); }
 .logo:hover { text-decoration: none; }
 .logo-word { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; color: #ff4500; line-height: 1; }
 [data-theme="dark"] .logo-word { color: #fff; }
+/* Desktop (>= 900px, rail inline) shows the wordmark image only; below 900px the original round icon (+ text word at 600-899) is untouched.
+   Both wordmark files are in the DOM and CSS picks one from data-theme, so a theme toggle swaps instantly with no flash. */
+.logo-img { display: none; }
+@media (min-width: 900px) {
+  .logo-mark, .logo-word { display: none; }
+  .logo-img { display: block; height: 22px; width: auto; }
+  .logo-img-dark { display: none; }
+  [data-theme="dark"] .logo-img-light { display: none; }
+  [data-theme="dark"] .logo-img-dark { display: block; }
+}
 .search {
   flex: 1; min-width: 0; max-width: 640px; margin: 0 auto; height: 40px; position: relative;
   display: flex; align-items: center;
@@ -163,11 +173,13 @@ button.auth-user[aria-expanded="true"] { background: var(--hover); }
 
 /* ---------- shell and rail ---------- */
 .shell { padding-top: 56px; }
+:root { --rail-w: 272px; }
 .rail {
-  position: fixed; top: 56px; bottom: 0; left: 0; width: 272px; z-index: 40;
+  position: fixed; top: 56px; bottom: 0; left: 0; width: var(--rail-w); z-index: 40;
   overflow-y: auto; background: var(--bg); border-right: 1px solid var(--border-faint);
   scrollbar-width: thin;
 }
+.rail-toggle { display: none; }
 .rail-inner { padding: 12px; }
 .rail-overlay { display: none; }
 .nav-item {
@@ -190,7 +202,7 @@ button.auth-user[aria-expanded="true"] { background: var(--hover); }
 .nav-item .i { color: var(--text-2); }
 .rail-foot { padding: 16px 12px 24px; color: var(--muted); font-size: 12px; }
 
-.page { margin-left: 272px; min-width: 0; }
+.page { margin-left: var(--rail-w); min-width: 0; }
 .container { max-width: 1112px; margin: 0 auto; padding: 16px 24px 64px; }
 .columns { display: grid; grid-template-columns: minmax(0, 1fr) 316px; gap: 24px; align-items: start; }
 
@@ -520,7 +532,7 @@ a.ph-user:hover { text-decoration: underline; }
 }
 
 @media (max-width: 899px) {
-  .menu-btn { display: inline-grid; }
+  .topbar .menu-btn { display: inline-grid; }
   .logo { min-width: 0; }
   .top-actions { min-width: 0; }
   .rail {
@@ -560,7 +572,7 @@ a.ph-user:hover { text-decoration: underline; }
 }
 
 @media (max-width: 599px) {
-  .logo-word, .top-avatar { display: none; }
+  .logo, .logo-word, .top-avatar { display: none; }   /* phone: no header logo; hamburger + search only */
   .topbar { padding: 0 8px; gap: 4px; }
   .search { margin: 0; }
   .field-row { grid-template-columns: 1fr; gap: 0; }
@@ -571,6 +583,26 @@ a.ph-user:hover { text-decoration: underline; }
   .modal-head { flex-wrap: wrap; }
   .post-full h1 { font-size: 21px; }
   #resumeFrame { height: 68vh; }
+}
+
+/* Desktop / tablet (rail shown inline, >= 900px): Reddit-style collapse toggle on the rail's right border.
+   Below 900px the hamburger + slide-in overlay rail apply and none of this does. */
+@media (min-width: 900px) {
+  html[data-rail="collapsed"] { --rail-w: 20px; }
+  .rail { overflow-x: hidden; transition: width 0.2s ease; scrollbar-width: none; }   /* scrollbar hidden so it does not collide with the toggle on the border; wheel/keyboard scrolling still works */
+  .rail::-webkit-scrollbar { display: none; }
+  html[data-rail="collapsed"] .rail { overflow-y: hidden; }
+  .rail-inner { min-width: 271px; }   /* the rail is 272px incl. its 1px border: the contents keep their width while the rail animates, so nothing reflows */
+  .page { transition: margin-left 0.2s ease; }
+  html[data-rail="collapsed"] .rail-inner { visibility: hidden; transition: visibility 0s linear 0.2s; }   /* hidden = not focusable, not read out */
+  .rail-toggle {
+    position: fixed; z-index: 45; top: 74px; left: calc(var(--rail-w) - 16px);   /* centred on the border, 18px below the rail top */
+    display: grid; place-items: center; width: 32px; height: 32px; padding: 0;
+    border: 1px solid var(--border); border-radius: 50%; background: var(--bg); color: var(--text); cursor: pointer;
+    transition: left 0.2s ease, background-color 0.15s ease;
+  }
+  .rail-toggle:hover { background: var(--hover); }
+  .rail-toggle:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

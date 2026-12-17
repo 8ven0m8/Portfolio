@@ -221,6 +221,9 @@
       '<button type="button" class="icon-btn menu-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false" aria-controls="rail">' + ico("menu", 22) + "</button>" +
       '<a class="logo" href="index.html" aria-label="Home">' +
       '<svg class="logo-mark" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#ff4500"/><ellipse cx="16" cy="18.5" rx="8.2" ry="5.8" fill="#fff"/><circle cx="12.7" cy="17.6" r="1.7" fill="#ff4500"/><circle cx="19.3" cy="17.6" r="1.7" fill="#ff4500"/><path d="M13 21c1.9 1.3 4.1 1.3 6 0" stroke="#ff4500" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M16 12.7l1.2-4.6 3.8.9" stroke="#fff" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22.2" cy="9.4" r="1.7" fill="#fff"/><circle cx="8.6" cy="14.6" r="2" fill="#fff"/><circle cx="23.4" cy="14.6" r="2" fill="#fff"/></svg>' +
+      /* wordmark images: desktop only (>= 900px, rail inline). Below 900px the original round icon (+ the old text word at 600-899) shows, unchanged. alt is empty: the link's aria-label="Home" names it. */
+      '<img class="logo-img logo-img-light" src="images/Reddit_wordmark_lightmode.svg" alt="" width="76" height="22">' +
+      '<img class="logo-img logo-img-dark" src="images/reddit_wordmark_darkmode.svg" alt="" width="76" height="22">' +
       '<span class="logo-word">reddit</span></a>' +
       '<form class="search" id="searchForm" role="search" autocomplete="off">' +
       '<span class="search-ico">' + ico("search", 20) + "</span>" +
@@ -243,6 +246,11 @@
     $$("#moreMenu [data-signup]").forEach(function (b) { b.hidden = !!A.viewer || isDecapAdmin(); });
     var page = document.body.getAttribute("data-page");
     var input = $("#searchInput"), clear = $("#searchClear");
+    /* phone (<= 599px): short placeholder "Search"; wider screens keep "Search r/PranjalSapkota". aria-label stays descriptive. */
+    var phoneMQ = window.matchMedia("(max-width: 599px)");
+    function syncPlaceholder() { input.placeholder = phoneMQ.matches ? "Search" : "Search r/PranjalSapkota"; }
+    syncPlaceholder();
+    if (phoneMQ.addEventListener) phoneMQ.addEventListener("change", syncPlaceholder); else if (phoneMQ.addListener) phoneMQ.addListener(syncPlaceholder);
     function sync() { clear.hidden = !input.value; }
     input.addEventListener("input", function () {
       sync();
@@ -399,6 +407,24 @@
 
     $$("[data-fake]", $("#rail")).forEach(function (b) {
       b.addEventListener("click", function () { toast(b.getAttribute("data-fake") + " is just for show here."); });
+    });
+    /* Desktop collapse toggle: sits on the rail's right border (a sibling of the rail, so the rail's scroll area does not clip it). Hidden below 900px, where the hamburger + overlay rail apply. */
+    var rt = document.createElement("button");
+    rt.type = "button"; rt.className = "rail-toggle"; rt.id = "railToggle"; rt.setAttribute("aria-controls", "rail");
+    rt.innerHTML = ico("menu", 18);
+    $("#rail").insertAdjacentElement("afterend", rt);
+    var root = document.documentElement;
+    function paintRailToggle() {
+      var c = root.getAttribute("data-rail") === "collapsed";
+      rt.setAttribute("aria-expanded", String(!c));
+      rt.setAttribute("aria-label", c ? "Expand navigation" : "Collapse navigation");
+    }
+    paintRailToggle();
+    rt.addEventListener("click", function () {
+      var c = root.getAttribute("data-rail") !== "collapsed";
+      if (c) root.setAttribute("data-rail", "collapsed"); else root.removeAttribute("data-rail");
+      try { localStorage.setItem("rps:rail", c ? "collapsed" : "expanded"); } catch (e) { /* storage blocked: stays for this page only */ }
+      paintRailToggle();
     });
     var menu = $("#menuBtn");
     function setOpen(o) {

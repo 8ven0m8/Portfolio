@@ -101,7 +101,7 @@ window.RPS_DATA.then(function () {
     if (state.q) u.set("q", state.q);
     var qs = u.toString();
     history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
-    document.title = state.flair ? state.flair + " posts · r/PranjalSapkota" : "r/PranjalSapkota";
+    document.title = state.flair ? state.flair + " posts · PranjalSapkota" : "PranjalSapkota";
   }
 
   function setSearchBox(v) {
