@@ -17,15 +17,15 @@ window.RPS_DATA.then(function () {
   function countComments(list) {
     return (list || []).reduce(function (n, c) { return n + 1 + countComments(c.r); }, 0);
   }
-  function votesNow() { try { return JSON.parse(localStorage.getItem("rps:votes")) || {}; } catch (e) { return {}; } }
   function haystack(p) {
     if (!p._hay) p._hay = [p.title, p.flair, (p.tags || []).join(" "), R.stripTags(p.body)].join(" ").toLowerCase();
     return p._hay;
   }
+  var V = window.RPS_VOTES;
+  function commentTotal(p) { return countComments(p.comments) + V.realComments(p.id); }
 
   function visiblePosts() {
     var tokens = state.q.toLowerCase().split(/\s+/).filter(Boolean);
-    var v = votesNow();
     var list = POSTS.filter(function (p) {
       if (state.flair && p.flair !== state.flair) return false;
       var h = haystack(p);
@@ -34,7 +34,7 @@ window.RPS_DATA.then(function () {
     list.sort(function (a, b) {
       if (!tokens.length && a.pinned !== b.pinned) return a.pinned ? -1 : 1;
       if (state.sort === "new") return b.date.localeCompare(a.date);
-      if (state.sort === "top") return (b.votes + (v["p:" + b.id] || 0)) - (a.votes + (v["p:" + a.id] || 0));
+      if (state.sort === "top") return V.score("p:" + b.id, b.votes) - V.score("p:" + a.id, a.votes);
       return a.hotRank - b.hotRank;
     });
     return list;
@@ -58,9 +58,9 @@ window.RPS_DATA.then(function () {
       var snip = R.stripTags(p.body).replace(/\s+/g, " ").trim();
       h += '<p class="pc-snippet">' + esc(snip.length > 260 ? snip.slice(0, 257).replace(/\s+\S*$/, "") + "..." : snip) + "</p>";
     }
-    var cc = countComments(p.comments);
+    var cc = commentTotal(p);
     h += '<div class="pc-actions">' + R.voteHTML("p:" + p.id, p.votes) +
-      '<a class="pill" href="' + href + '#comments" aria-label="' + cc + ' comments">' + ico("comment", 18) + "<span>" + cc + "</span></a>" +
+      '<a class="pill" href="' + href + '#comments" aria-label="' + cc + ' comments">' + ico("comment", 18) + '<span data-cc="' + esc(p.id) + '">' + cc + "</span></a>" +
       '<button type="button" class="pill" data-share="' + p.id + '" aria-label="Share: copy link">' + ico("share", 18) + "<span>Share</span></button></div></article>";
     return "<li>" + h + "</li>";
   }
@@ -137,4 +137,24 @@ window.RPS_DATA.then(function () {
 
   setSearchBox(state.q);
   render();
+
+  /* Real scores and comment counts: ONE request for the whole feed (RPC feed_stats), then patch the cards in place. */
+  function paintCounts() {
+    POSTS.forEach(function (p) {
+      var el = document.querySelector('[data-cc="' + p.id + '"]');
+      if (!el) return;
+      var n = commentTotal(p);
+      el.textContent = n;
+      el.parentNode.setAttribute("aria-label", n + " comments");
+    });
+  }
+  function loadStats() {
+    V.loadFeed().then(function (ok) {
+      if (!ok) return;
+      paintCounts();
+      if (state.sort === "top") render();   // Top is ordered by the combined score
+    });
+  }
+  loadStats();
+  V.watch(loadStats);
 });

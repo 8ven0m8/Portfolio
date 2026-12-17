@@ -141,6 +141,7 @@ main:focus { outline: none; }
 .auth-user { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; }
 .auth-user:hover { background: var(--hover); text-decoration: none; }
 .auth-user .avatar { width: 32px; height: 32px; }
+.auth-user.cms-only .avatar { opacity: .55; outline: 2px dashed var(--muted, #888); outline-offset: 1px; } /* CMS login only, not a site login */
 /* visitor account dropdown (the avatar button reuses .auth-user and the .menu panel) */
 .auth-wrap { position: relative; flex: none; }
 button.auth-user { padding: 0; border: 0; background: transparent; cursor: pointer; }

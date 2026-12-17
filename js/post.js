@@ -24,17 +24,17 @@ window.RPS_DATA.then(function () {
   function isExternal(u) { return /^https?:/.test(u) || /\.pdf$/i.test(u); }
 
   function commentHTML(c, path) {
-    var key = "c:" + post.id + "." + path;
+    var key = "s:" + post.id + ":" + path;
     var kids = (c.r || []).map(function (k, i) { return commentHTML(k, path + "." + i); }).join("");
     var n = countComments(c.r);
-    return '<div class="comment" id="c-' + path.replace(/\./g, "-") + '">' +
+    return '<div class="comment" id="c-' + path.replace(/\./g, "-") + '" data-seed="' + key.slice(2) + '">' +
       '<div class="c-side">' + R.avatar(c.a, 28) + '<button type="button" class="c-line" data-collapse aria-label="Collapse thread" aria-expanded="true"></button></div>' +
       '<div class="c-main">' +
       '<div class="c-head"><span class="c-author' + (c.op ? " is-op" : "") + '">' + esc(c.a) + "</span>" + (c.op ? '<span class="op-badge" title="Original poster">OP</span>' : "") +
       '<button type="button" class="c-expand" data-collapse aria-label="Expand thread">' + ico("chevron", 14) + (n ? "<span>" + n + (n === 1 ? " reply" : " replies") + "</span>" : "") + "</button></div>" +
       '<div class="c-body">' + c.b + "</div>" +
       '<div class="c-actions">' + R.voteHTML(key, c.v) +
-      '<button type="button" class="pill" data-open="contact">' + ico("comment", 18) + "<span>Reply</span></button>" +
+      (R.auth.enabled ? '<button type="button" class="pill" data-act="reply" data-ref="s:' + key.slice(2) + '">' + ico("comment", 18) + "<span>Reply</span></button>" : "") +
       '<button type="button" class="pill" data-share="' + post.id + '">' + ico("share", 18) + "<span>Share</span></button></div>" +
       '<div class="c-kids">' + kids + "</div></div></div>";
   }
@@ -68,16 +68,18 @@ window.RPS_DATA.then(function () {
     }).join("") + "</ul>";
   }
   h += '<div class="pc-actions">' + R.voteHTML("p:" + post.id, post.votes) +
-    '<a class="pill" href="#comments">' + ico("comment", 18) + "<span>" + total + "</span></a>" +
+    '<a class="pill" href="#comments" aria-label="' + total + ' comments">' + ico("comment", 18) + '<span id="postCommentCount">' + total + "</span></a>" +
     '<button type="button" class="pill" data-share="' + post.id + '">' + ico("share", 18) + "<span>Share</span></button></div></article>";
 
   h += '<section id="comments" class="comments" aria-labelledby="commentsTitle">' +
-    '<button type="button" class="composer" data-open="contact" aria-label="Add a comment: opens the Message the mods form">Add a comment</button>' +
+    '<div id="composerSlot"></div>' +
     '<h2 id="commentsTitle" class="comments-title">' + total + (total === 1 ? " comment" : " comments") + "</h2>" +
-    (post.comments || []).map(function (c, i) { return commentHTML(c, String(i)); }).join("") + "</section>";
+    (post.comments || []).map(function (c, i) { return commentHTML(c, String(i)); }).join("") +
+    '<div class="real-kids" id="realTop"></div></section>';
 
   main.innerHTML = h;
   R.gallery.init(main);
+  window.RPS_COMMENTS.mountThread(post, total);   // js/comments.js: composer + real comments + vote totals, on top of the seed ones above
 
   document.title = post.title + " : r/PranjalSapkota";
   var desc = R.stripTags(post.body).replace(/\s+/g, " ").trim().slice(0, 200);

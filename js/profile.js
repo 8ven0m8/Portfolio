@@ -1,6 +1,6 @@
 /* r/PranjalSapkota: visitor profile page (u.html?name=<github-username>).
  * Profiles are public: anyone can read them. Only the owner can edit their bio (enforced by Row Level Security in
- * supabase/schema.sql; the Edit button here is just UI). The activity area is empty until step 2 adds comments.
+ * supabase/schema.sql; the Edit button here is just UI). The Comments area and karma are filled in by js/comments.js (step 2).
  */
 window.RPS_DATA.then(function () {
   "use strict";
@@ -66,13 +66,16 @@ window.RPS_DATA.then(function () {
       '<div class="profile-id"><h1 id="pName">u/' + esc(p.username) + (owner ? ' <span class="menu-tag">you</span>' : "") + "</h1>" +
       (shownName ? '<p class="profile-name">' + esc(shownName) + "</p>" : "") + "</div>" +
       '<div class="profile-actions"><a class="btn secondary" href="https://github.com/' + encodeURIComponent(p.username) + '" target="_blank" rel="noopener noreferrer">' + ico("github", 18) + "<span>GitHub</span></a></div></div>" +
-      '<ul class="profile-facts"><li>' + ico("calendar", 16) + "<span>Joined " + esc(joined(p.created_at)) + "</span></li></ul>" +
+      '<ul class="profile-facts"><li>' + ico("calendar", 16) + "<span>Joined " + esc(joined(p.created_at)) + "</span></li>" +
+      '<li data-karma>' + ico("flame", 16) + '<span><strong data-karma-val>...</strong> karma</span></li></ul>' +
       '<div class="profile-about" id="bioBox">' + bioHTML() + "</div></article>" +
-      /* Step 2 mounts the user's comments here. */
-      '<section class="profile-activity" aria-labelledby="actTitle"><h2 id="actTitle" class="activity-title">Activity</h2>' +
+      /* js/comments.js mounts the user's real comments (and fills in karma) here. */
+      '<section class="profile-activity" aria-labelledby="actTitle"><h2 id="actTitle" class="activity-title">Comments</h2>' +
       '<div id="activity"><div class="empty"><div class="empty-ico">' + ico("comment", 40) + "</div><h2>No comments yet</h2>" +
       "<p>" + (owner ? "Comments you post will show up here." : "u/" + esc(p.username) + " hasn't commented yet.") + "</p></div></div></section>";
     bindBio();
+    if (window.RPS_COMMENTS) window.RPS_COMMENTS.mountProfile(p, owner);
+    else { var kl = $("[data-karma]"); if (kl) kl.hidden = true; }
   }
 
   function bindBio() {

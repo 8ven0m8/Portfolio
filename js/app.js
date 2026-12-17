@@ -108,7 +108,6 @@
   function userUrl(username) { return A.profileUrl ? A.profileUrl(username) : "u.html?name=" + encodeURIComponent(username); }
 
   /* ---------- state ---------- */
-  var VOTES = LS.get("rps:votes", {});
   function joined() { return !!LS.get("rps:joined", false); }
 
   /* ---------- theme ---------- */
@@ -130,45 +129,18 @@
 
   /* ---------- toast ---------- */
   var toastTimer;
-  function toast(msg) {
+  function toast(msg, ms) {
     var t = $("#toast");
     if (!t) return;
     t.textContent = msg;
     t.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2200);
+    toastTimer = setTimeout(function () { t.classList.remove("show"); }, ms || 2200);
   }
 
   /* ---------- votes ---------- */
-  function voteHTML(key, base) {
-    var v = VOTES[key] || 0;
-    return '<div class="vote' + (v === 1 ? " is-up" : v === -1 ? " is-down" : "") + '" data-key="' + esc(key) + '" data-base="' + base + '">' +
-      '<button type="button" class="vbtn up" data-vote="1" aria-label="Upvote" aria-pressed="' + (v === 1) + '">' + ico("up", 16) + "</button>" +
-      '<span class="score" aria-label="Score ' + (base + v) + '">' + fmt(base + v) + "</span>" +
-      '<button type="button" class="vbtn down" data-vote="-1" aria-label="Downvote" aria-pressed="' + (v === -1) + '">' + ico("down", 16) + "</button></div>";
-  }
-  function paintVote(el) {
-    var v = VOTES[el.getAttribute("data-key")] || 0, base = Number(el.getAttribute("data-base"));
-    el.classList.toggle("is-up", v === 1);
-    el.classList.toggle("is-down", v === -1);
-    $(".up", el).setAttribute("aria-pressed", String(v === 1));
-    $(".down", el).setAttribute("aria-pressed", String(v === -1));
-    var s = $(".score", el);
-    s.textContent = fmt(base + v);
-    s.setAttribute("aria-label", "Score " + (base + v));
-  }
-  document.addEventListener("click", function (e) {
-    var b = e.target.closest("[data-vote]");
-    if (!b) return;
-    e.preventDefault();
-    e.stopPropagation();
-    var box = b.closest(".vote"), key = box.getAttribute("data-key");
-    var dir = Number(b.getAttribute("data-vote")), cur = VOTES[key] || 0;
-    var next = cur === dir ? 0 : dir;
-    if (next === 0) delete VOTES[key]; else VOTES[key] = next;
-    LS.set("rps:votes", VOTES);
-    $$('.vote[data-key="' + key.replace(/"/g, '\\"') + '"]').forEach(paintVote);
-  });
+  /* Real up/down votes (and the seed score from posts.json) live in js/votes.js. */
+  function voteHTML(key, base) { return window.RPS_VOTES.html(key, base); }
 
   /* ---------- share ---------- */
   document.addEventListener("click", function (e) {
@@ -272,20 +244,24 @@
 
   /* Display-only: Decap keeps the signed-in GitHub user under "decap-cms-user" after /admin/ login.
      Only its presence is checked here (the token is never read for anything else). GitHub itself decides who may edit.
-     Kept as a fallback so the owner still sees the admin avatar after a Decap-only login. */
+     Kept so the owner still reaches /admin/ after a Decap-only login, but it must never pass for a site login:
+     the real Supabase state always wins (see authHTML), accounts-on shows it as "CMS only", and a login that
+     just failed on this page view hides it so the failure is visible. */
   function isDecapAdmin() {
+    if (A.enabled && A.loginFailed) return false;
     try {
       var u = JSON.parse(localStorage.getItem("decap-cms-user"));
       return !!(u && (u.token || u.login));
     } catch (e) { return false; }
   }
   var ADMIN_LABEL = "u/8ven0m8 (admin)";
+  var CMS_LABEL = "Admin: CMS only, not logged in to the site";
   function menuItem(icon, label, href, attrs) {
     return (href ? '<a class="nav-item" href="' + href + '"' : '<button type="button" class="nav-item"') + (attrs || "") + ">" + ico(icon, 20) + "<span>" + label + "</span>" + (href ? "</a>" : "</button>");
   }
-  function accountMenu(avatarHTML, label, head, items) {
+  function accountMenu(avatarHTML, label, head, items, cls) {
     return '<div class="auth" id="auth"><div class="auth-wrap">' +
-      '<button type="button" class="auth-user" id="authBtn" aria-haspopup="true" aria-expanded="false" aria-controls="authMenu" aria-label="Account menu, ' + esc(label) + '" title="' + esc(label) + '">' + avatarHTML + "</button>" +
+      '<button type="button" class="auth-user' + (cls || "") + '" id="authBtn" aria-haspopup="true" aria-expanded="false" aria-controls="authMenu" aria-label="Account menu, ' + esc(label) + '" title="' + esc(label) + '">' + avatarHTML + "</button>" +
       '<div class="menu auth-menu" id="authMenu" hidden>' + (head ? '<p class="menu-head">' + head + "</p>" : "") + items + "</div></div></div>";
   }
   function authHTML() {
@@ -303,8 +279,8 @@
         return '<div class="auth" id="auth"><a class="auth-user" href="' + AUTH.loginUrl + '" title="' + ADMIN_LABEL + '" aria-label="' + ADMIN_LABEL + '">' +
           avatar("u/8ven0m8", 32) + "</a></div>";
       }
-      return accountMenu(avatar("u/8ven0m8", 32), ADMIN_LABEL, "",
-        menuItem("brief", "Admin", AUTH.loginUrl) + menuItem("github", "Log in", "", " data-login"));
+      return accountMenu(avatar("u/8ven0m8", 32), CMS_LABEL, "Signed in to the CMS only. Log in to the site to comment and vote.",
+        menuItem("brief", "Admin", AUTH.loginUrl) + menuItem("github", "Log in", "", " data-login"), " cms-only");
     }
     return '<div class="auth" id="auth">' +
       '<button type="button" class="btn grey hide-xs" data-signup>Sign Up</button>' +
@@ -589,8 +565,11 @@
     renderSidebar();
     renderModals();
     paintJoin();
+    A.onLoginResult(function (r) {
+      if (r.ok) toast("Logged in as u/" + (r.viewer ? r.viewer.username : "you"));
+      else toast("Login didn't complete: " + r.reason, 9000);
+    });
     A.boot();
-    if (A.loginError) { toast("Login didn't complete: " + A.loginError); A.loginError = ""; }
     document.addEventListener("click", function (e) {
       if (e.target.closest("[data-about-toggle]")) {
         var on = document.body.classList.toggle("about-open");
