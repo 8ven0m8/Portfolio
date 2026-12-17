@@ -138,9 +138,9 @@ main:focus { outline: none; }
 /* auth pair + "..." overflow menu */
 .auth { display: flex; align-items: center; flex: none; gap: 8px; margin-left: 4px; }
 .auth .btn { height: 40px; padding: 0 16px; font-size: 14px; }
-.auth-user { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px 0 4px; border-radius: 999px; color: var(--text); font-size: 14px; font-weight: 600; }
+.auth-user { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; }
 .auth-user:hover { background: var(--hover); text-decoration: none; }
-.auth-user img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; background: var(--pill); }
+.auth-user .avatar { width: 32px; height: 32px; }
 .more { position: relative; flex: none; }
 .menu {
   position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; min-width: 210px; padding: 6px;

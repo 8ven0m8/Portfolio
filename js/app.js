@@ -233,21 +233,17 @@
   });
 
   /* Display-only: Decap keeps the signed-in GitHub user under "decap-cms-user" after /admin/ login.
-     Only login + avatar are read here (never the token). GitHub itself decides who may edit. */
-  function adminUser() {
+     Only its presence is checked here (the token is never read for anything else). GitHub itself decides who may edit. */
+  function isAdmin() {
     try {
       var u = JSON.parse(localStorage.getItem("decap-cms-user"));
-      if (!u || !(u.token || u.login)) return null;
-      var av = /^https:\/\/avatars\.githubusercontent\.com\//.test(u.avatar_url || "") ? u.avatar_url : "";
-      return { login: String(u.login || u.name || "admin"), avatar: av };
-    } catch (e) { return null; }
+      return !!(u && (u.token || u.login));
+    } catch (e) { return false; }
   }
   function authHTML() {
-    var u = adminUser();
-    if (u) {
-      return '<div class="auth"><a class="auth-user" href="' + AUTH.loginUrl + '" title="Signed in as ' + esc(u.login) + '">' +
-        (u.avatar ? '<img src="' + esc(u.avatar) + '" alt="" width="32" height="32" referrerpolicy="no-referrer">' : "") +
-        "<span>Admin</span></a></div>";
+    if (isAdmin()) {
+      return '<div class="auth"><a class="auth-user" href="' + AUTH.loginUrl + '" title="u/PranjalSapkota (admin)" aria-label="u/PranjalSapkota (admin)">' +
+        avatar("u/PranjalSapkota", 32) + "</a></div>";
     }
     return '<div class="auth">' +
       '<button type="button" class="btn grey hide-xs" data-signup>Sign Up</button>' +
