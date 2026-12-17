@@ -27,10 +27,12 @@ window.RPS_DATA.then(function () {
     var key = "s:" + post.id + ":" + path;
     var kids = (c.r || []).map(function (k, i) { return commentHTML(k, path + "." + i); }).join("");
     var n = countComments(c.r);
+    var op = R.bareName(c.a).toLowerCase() === R.bareName(post.author).toLowerCase();   // OP = the post's author (the data's "op" flag is no longer needed)
+    var mod = R.isMod(c.a);
     return '<div class="comment" id="c-' + path.replace(/\./g, "-") + '" data-seed="' + key.slice(2) + '">' +
       '<div class="c-side">' + R.avatar(c.a, 28) + '<button type="button" class="c-line" data-collapse aria-label="Collapse thread" aria-expanded="true"></button></div>' +
       '<div class="c-main">' +
-      '<div class="c-head"><span class="c-author' + (c.op ? " is-op" : "") + '">' + esc(c.a) + "</span>" + (c.op ? '<span class="op-badge" title="Original poster">OP</span>' : "") +
+      '<div class="c-head"><span class="c-author' + (op ? " is-op" : "") + '">' + esc(c.a) + "</span>" + (op ? '<span class="op-badge" title="Original poster">OP</span>' : "") + (mod ? '<span class="mod-badge" title="Moderator of r/PranjalSapkota">MOD</span>' : "") +
       '<button type="button" class="c-expand" data-collapse aria-label="Expand thread">' + ico("chevron", 14) + (n ? "<span>" + n + (n === 1 ? " reply" : " replies") + "</span>" : "") + "</button></div>" +
       '<div class="c-body">' + c.b + "</div>" +
       '<div class="c-actions">' + R.voteHTML(key, c.v) +
@@ -40,13 +42,20 @@ window.RPS_DATA.then(function () {
   }
 
   var total = countComments(post.comments);
-  var h = '<nav class="crumbs" aria-label="Breadcrumb"><a class="icon-btn" href="index.html" aria-label="Back to r/PranjalSapkota">' + ico("back", 20) + "</a>" +
-    R.avatar("r/PranjalSapkota", 28) + '<a class="pc-sub" href="index.html">r/PranjalSapkota</a>' +
-    (post.dateLabel ? '<span class="sep">&bull;</span><span class="muted">' + esc(post.dateLabel) + "</span>" : "") +
-    (post.pinned ? '<span class="pin-badge">' + ico("pin", 14) + "Pinned by moderators</span>" : "") +
-    '<button type="button" class="btn secondary only-narrow" data-about-toggle aria-expanded="false" aria-controls="sidebar">About</button></nav>';
+  var h = '<header class="post-head">' +
+    '<a class="ph-back" href="index.html" aria-label="Back to r/PranjalSapkota">' + ico("back", 20) + "</a>" +
+    '<a class="ph-icon" href="index.html" tabindex="-1" aria-hidden="true">' + R.avatar("r/PranjalSapkota", 32) + "</a>" +
+    '<div class="ph-meta"><p class="ph-l1"><a class="pc-sub" href="index.html">r/PranjalSapkota</a>' +
+    (post.dateLabel ? '<span class="sep">&bull;</span><span class="muted ph-date">' + esc(post.dateLabel) + "</span>" : "") +
+    (post.pinned ? '<span class="pin-badge" title="Pinned by moderators">' + ico("pin", 14) + '<span class="pin-txt">Pinned by moderators</span></span>' : "") + "</p>" +
+    R.authorHTML(post.author, "ph-user") + "</div>" +
+    '<div class="more ph-more"><button type="button" class="ph-dots" id="postMoreBtn" aria-label="More options" aria-haspopup="true" aria-expanded="false" aria-controls="postMoreMenu">' + ico("dots", 20) + "</button>" +
+    '<div class="menu" id="postMoreMenu" hidden>' +
+    '<button type="button" class="nav-item" data-share="' + post.id + '">' + ico("share", 20) + "<span>Copy link</span></button>" +
+    '<button type="button" class="nav-item only-narrow" data-about-toggle aria-expanded="false" aria-controls="sidebar">' + ico("explore", 20) + "<span>About r/PranjalSapkota</span></button>" +
+    "</div></div></header>";
 
-  h += '<article class="post-full"><p class="byline muted">' + R.avatar("u/8ven0m8", 20) + 'Posted by <a href="post.html?id=welcome">u/8ven0m8</a></p>' +
+  h += '<article class="post-full">' +
     "<h1>" + esc(post.title) + "</h1>" +
     '<a class="flair" data-f="' + post.flair + '" href="index.html?flair=' + post.flair + '">' + esc(post.flair) + "</a>" +
     '<div class="post-body">' + post.body + "</div>";
@@ -87,6 +96,16 @@ window.RPS_DATA.then(function () {
   if (md) md.setAttribute("content", desc);
   var og = document.querySelector('meta[property="og:title"]');
   if (og) og.setAttribute("content", post.title);
+
+  /* "..." post menu: same disclosure pattern as the top bar's "..." (closes on outside click / Escape / item click). */
+  (function () {
+    var btn = $("#postMoreBtn"), menu = $("#postMoreMenu");
+    function set(open) { menu.hidden = !open; btn.setAttribute("aria-expanded", String(open)); }
+    btn.addEventListener("click", function (e) { e.stopPropagation(); set(menu.hidden); });
+    menu.addEventListener("click", function (e) { if (e.target.closest("a, button")) set(false); });
+    document.addEventListener("click", function (e) { if (!menu.hidden && !e.target.closest(".ph-more")) set(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !menu.hidden) { set(false); btn.focus(); } });
+  })();
 
   main.addEventListener("click", function (e) {
     var b = e.target.closest("[data-collapse]");

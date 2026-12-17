@@ -108,7 +108,7 @@
     function formHTML(opt) {
       var v = viewer(), name = v ? v.username : "";
       return '<form class="c-form' + (opt.main ? " c-compose" : "") + '" data-mode="' + opt.mode + '"' + (opt.parent ? ' data-parent="' + esc(opt.parent) + '"' : "") + (opt.edit ? ' data-edit="' + esc(opt.edit) + '"' : "") + ">" +
-        (opt.main ? '<div class="cc-as">' + (v.isAdmin ? R().avatar("u/8ven0m8", 20) : R().userAvatar(name, v.avatar, 20)) + "<span>Comment as <strong>u/" + esc(name) + "</strong></span></div>" : "") +
+        (opt.main ? '<div class="cc-as">' + (R().userAvatar(name, v.avatar, 20)) + "<span>Comment as <strong>u/" + esc(name) + "</strong></span></div>" : "") +
         '<textarea class="c-input" rows="' + (opt.main ? 1 : 3) + '" maxlength="' + MAX_LEN + '" placeholder="' + esc(opt.placeholder) + '" aria-label="' + esc(opt.label) + '">' + esc(opt.text || "") + "</textarea>" +
         '<div class="cc-foot"' + (opt.main ? " hidden" : "") + '><span class="form-status cc-status" role="status" aria-live="polite"></span>' +
         '<span class="cc-btns"><button type="button" class="btn secondary cc-cancel">Cancel</button>' +
@@ -162,17 +162,18 @@
     /* ---------- real comment markup ---------- */
     function depthOf(c) { var d = 0; while (c && c.parent_id && BY[c.parent_id]) { d++; c = BY[c.parent_id]; } return d; }
 
-    function sideHTML(c, op) {
+    function sideHTML(c, mod) {
       var a = c.author || {}, name = a.username || "unknown";
       var av = c.deleted ? '<span class="avatar av c-gone" style="width:28px;height:28px" aria-hidden="true"></span>'
-        : op ? R().avatar("u/8ven0m8", 28) : R().userAvatar(name, a.avatar_url, 28);
+        : R().userAvatar(name, a.avatar_url, 28);   // the mod's own picture comes through here too (userAvatar knows him)
       return '<div class="c-side">' + av + '<button type="button" class="c-line" data-collapse aria-label="Collapse thread" aria-expanded="true"></button></div>';
     }
-    function headHTML(c, op, kids) {
+    function headHTML(c, op, mod, kids) {
       var a = c.author || {}, name = a.username || "unknown", v = viewer();
       var n = kids;
       var who = c.deleted ? '<span class="c-author c-gone-name">[deleted]</span>' :
-        '<a class="c-author is-user' + (op ? " is-op" : "") + '" href="' + esc(R().userUrl(name)) + '">u/' + esc(name) + "</a>" + (op ? '<span class="op-badge" title="Original poster">OP</span>' : "");
+        '<a class="c-author is-user' + (op ? " is-op" : "") + '" href="' + esc(R().userUrl(name)) + '">u/' + esc(name) + "</a>" + (op ? '<span class="op-badge" title="Original poster">OP</span>' : "") +
+        (mod ? '<span class="mod-badge" title="Moderator of r/PranjalSapkota">MOD</span>' : "");
       return '<div class="c-head">' + who + '<span class="c-time muted" title="' + esc(full(c.created_at)) + '">&bull; ' + esc(ago(c.created_at)) + "</span>" +
         (c.edited_at && !c.deleted ? '<span class="c-edited muted" title="Edited ' + esc(full(c.edited_at)) + '">(edited)</span>' : "") +
         (C.me.isAdmin && a.banned && !c.deleted ? '<span class="c-flag">banned</span>' : "") +
@@ -198,19 +199,24 @@
       return LIST.filter(function (x) { return x.parent_id === c.id; });
     }
     function descendants(c) { var n = 0; childrenOf(c).forEach(function (k) { n += 1 + descendants(k); }); return n; }
+    /* OP = whoever wrote the post (a made-up user), like Reddit. The mod (admin login) gets a green MOD tag instead. */
+    var POST_AUTHOR = R().bareName(post.author).toLowerCase();
+    function nameOf(c) { return ((c.author || {}).username || "").toLowerCase(); }
+    function isOp(c) { return !!POST_AUTHOR && nameOf(c) === POST_AUTHOR; }
+    function isMod(c) { return nameOf(c) === A.adminLogin; }
     function treeHTML(c) {
-      var op = ((c.author || {}).username || "").toLowerCase() === A.adminLogin;
+      var op = isOp(c), mod = isMod(c);
       var kids = childrenOf(c).map(treeHTML).join("");
-      return '<div class="comment real" id="rc-' + esc(c.id) + '" data-cid="' + esc(c.id) + '">' + sideHTML(c, op) +
-        '<div class="c-main">' + headHTML(c, op, descendants(c)) + bodyHTML(c) + actionsHTML(c, op) + '<div class="c-formslot"></div><div class="c-kids">' + kids + "</div></div></div>";
+      return '<div class="comment real" id="rc-' + esc(c.id) + '" data-cid="' + esc(c.id) + '">' + sideHTML(c, mod) +
+        '<div class="c-main">' + headHTML(c, op, mod, descendants(c)) + bodyHTML(c) + actionsHTML(c, op) + '<div class="c-formslot"></div><div class="c-kids">' + kids + "</div></div></div>";
     }
     function patchNode(c) {
       var el = nodeEl(c.id);
       if (!el) return;
-      var op = ((c.author || {}).username || "").toLowerCase() === A.adminLogin;
+      var op = isOp(c), mod = isMod(c);
       var main = $(":scope > .c-main", el);
-      $(":scope > .c-side", el).outerHTML = sideHTML(c, op);
-      $(":scope > .c-head", main).outerHTML = headHTML(c, op, $$(".comment", el).length);
+      $(":scope > .c-side", el).outerHTML = sideHTML(c, mod);
+      $(":scope > .c-head", main).outerHTML = headHTML(c, op, mod, $$(".comment", el).length);
       $(":scope > .c-body", main).outerHTML = bodyHTML(c);
       $(":scope > .c-actions", main).outerHTML = actionsHTML(c, op);
       if (c.deleted) { var fs = $(":scope > .c-formslot", main); if (fs) fs.innerHTML = ""; }
@@ -267,7 +273,7 @@
       }).then(function (res) {
         if (res.error) throw res.error;
         LIST = res.data || []; BY = {};
-        LIST.forEach(function (c) { BY[c.id] = c; });
+        LIST.forEach(function (c) { BY[c.id] = c; if (isMod(c) && c.author) R().setAdminAvatar(c.author.avatar_url); });   // share his stored picture with the mods list
       });
       var stats = V.loadThread(post.id);
       return Promise.all([q, stats]).then(function () { loaded = true; }).catch(function () { failed = true; loaded = true; LIST = []; BY = {}; })

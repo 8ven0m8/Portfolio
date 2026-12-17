@@ -74,32 +74,61 @@
     return "<svg " + attrs + ' fill="' + (fillShape ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + P[name] + "</svg>";
   }
 
+  /* Avatars. Four kinds of user:
+   *   r/PranjalSapkota   the face photo (the community icon only, never a user)
+   *   u/8ven0m8 (mod)    his GitHub picture, like any real visitor (see adminAvatarUrl)
+   *   made-up users      a picture from images/avatars/, round-robin (window.AVATAR_MAP, built in js/data.js)
+   *   real visitors      their own GitHub picture (userAvatar)
+   * Anything whose image is missing or fails to load falls back to the coloured initial. */
+  var ADMIN_GH_AVATAR = "https://avatars.githubusercontent.com/8ven0m8"; // used until his profile row's avatar_url is known
+  var adminPic = "";
+  function okAvatarUrl(u) { return /^https:\/\/\S+$/.test(u || ""); }
+  function adminAvatarUrl() {
+    var v = A.viewer;
+    if (v && v.isAdmin && okAvatarUrl(v.avatar)) return v.avatar;   // he is logged in: his own session picture
+    return adminPic || ADMIN_GH_AVATAR;
+  }
+  /* js/comments.js calls this when a profiles row of the admin comes back, so everyone sees the same stored picture. */
+  function setAdminAvatar(url) {
+    if (!okAvatarUrl(url) || url === adminPic) return;
+    adminPic = url;
+    if (A.viewer && A.viewer.isAdmin) return;
+    $$("img[data-admin]").forEach(function (img) { img.src = url; });
+  }
+  function initialAvatar(name, size) {
+    var h = 0, n = String(name);
+    for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 360;
+    return '<span class="avatar av" style="width:' + size + "px;height:" + size + "px;background:hsl(" + h + ' 42% 36%)" aria-hidden="true">' + esc(n.charAt(0).toUpperCase()) + "</span>";
+  }
   function avatar(author, size) {
     size = size || 24;
     if (author === "r/PranjalSapkota") {
       return '<img class="avatar" src="images/photo.webp" alt="" width="' + size + '" height="' + size + '">';
     }
-    if (author === "u/8ven0m8") {
-      return '<img class="avatar" src="images/avatar.png" alt="" width="' + size + '" height="' + size + '">';
-    }
-    var h = 0, n = author.slice(2);
-    for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 360;
-    return '<span class="avatar av" style="width:' + size + "px;height:" + size + "px;background:hsl(" + h + ' 42% 36%)" aria-hidden="true">' + esc(n.charAt(0).toUpperCase()) + "</span>";
+    var n = String(author).slice(2);
+    if (isMod(n)) return userAvatar(n, "", size);
+    var src = window.AVATAR_MAP && window.AVATAR_MAP[n.toLowerCase()];
+    if (src) return '<img class="avatar" src="' + esc(src) + '" alt="" width="' + size + '" height="' + size + '" data-fallback="' + esc(n) + '">';
+    return initialAvatar(n, size);
   }
 
-  /* A visitor's GitHub avatar (round). Falls back to the coloured initial if there is no https URL or it fails to load. */
+  /* A real user's GitHub avatar (round). Falls back to the coloured initial if there is no https URL or it fails to load.
+     For the mod a missing url means his GitHub picture, never an initial. */
   function userAvatar(username, url, size) {
     size = size || 32;
-    if (/^https:\/\//.test(url || "")) {
-      return '<img class="avatar gh" src="' + esc(url) + '" alt="" width="' + size + '" height="' + size + '" referrerpolicy="no-referrer" data-fallback="' + esc(username) + '">';
+    var mod = isMod(username);
+    if (mod && !okAvatarUrl(url)) url = adminAvatarUrl();
+    if (mod && A.viewer && A.viewer.isAdmin) url = adminAvatarUrl();
+    if (okAvatarUrl(url)) {
+      return '<img class="avatar gh" src="' + esc(url) + '" alt="" width="' + size + '" height="' + size + '" referrerpolicy="no-referrer" data-fallback="' + esc(username) + '"' + (mod ? " data-admin" : "") + ">";
     }
-    return avatar("u/" + username, size);
+    return initialAvatar(username, size);
   }
   document.addEventListener("error", function (e) {
     var img = e.target;
     if (!img || img.tagName !== "IMG" || !img.hasAttribute("data-fallback")) return;
     var size = img.getAttribute("width") || 32, tmp = document.createElement("div");
-    tmp.innerHTML = avatar("u/" + img.getAttribute("data-fallback"), Number(size));
+    tmp.innerHTML = initialAvatar(img.getAttribute("data-fallback"), Number(size));
     var span = tmp.firstChild;
     img.classList.forEach(function (c) { if (c !== "gh" && c !== "avatar") span.classList.add(c); }); // keep layout classes
     img.replaceWith(span);
@@ -107,8 +136,19 @@
   /* Profile page of a visitor. GitHub Pages has no URL rewrites, so it is a query string. */
   function userUrl(username) { return A.profileUrl ? A.profileUrl(username) : "u.html?name=" + encodeURIComponent(username); }
 
+  /* Post authors in data/posts.json are made-up users with no profile. Only the mod (u/8ven0m8) has a u.html page, so
+   * only he gets a link; everyone else is plain text (a link would land on "No one here by that name"). */
+  function adminName() { return String(A.adminLogin || "8ven0m8").toLowerCase(); }
+  function bareName(author) { return String(author || "").replace(/^u\//, ""); }
+  function isMod(name) { return bareName(name).toLowerCase() === adminName(); }
+  function authorHTML(author, cls) {
+    var n = bareName(author);
+    return isMod(n) ? '<a class="' + cls + '" href="' + esc(userUrl(n)) + '">u/' + esc(n) + "</a>" : '<span class="' + cls + '">u/' + esc(n) + "</span>";
+  }
+
   /* ---------- state ---------- */
-  function joined() { return !!LS.get("rps:joined", false); }
+  /* With accounts on, only a logged-in visitor can be a member: logged out always reads "Join" (the saved flag is kept). */
+  function joined() { return !(A.enabled && !A.viewer) && !!LS.get("rps:joined", false); }
 
   /* ---------- theme ---------- */
   function getTheme() { return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark"; }
@@ -169,6 +209,7 @@
   }
   document.addEventListener("click", function (e) {
     if (!e.target.closest("[data-join]")) return;
+    if (A.enabled && !A.viewer) { openModal("login"); return; }   // logged out: Join asks you to log in first (same modal as Log In / Sign Up)
     LS.set("rps:joined", !joined());
     paintJoin();
     toast(joined() ? "Welcome to r/PranjalSapkota" : "You left r/PranjalSapkota");
@@ -267,7 +308,7 @@
   function authHTML() {
     var v = A.viewer;
     if (v) {
-      return accountMenu(v.isAdmin ? avatar("u/8ven0m8", 32) : userAvatar(v.username, v.avatar, 32),
+      return accountMenu(userAvatar(v.username, v.avatar, 32),
         v.isAdmin ? ADMIN_LABEL : "u/" + v.username,
         "u/" + esc(v.username) + (v.isAdmin ? ' <span class="menu-tag">admin</span>' : ""),
         menuItem("user", "My profile", userUrl(v.username)) +
@@ -277,9 +318,9 @@
     if (isDecapAdmin()) {
       if (!A.enabled) {
         return '<div class="auth" id="auth"><a class="auth-user" href="' + AUTH.loginUrl + '" title="' + ADMIN_LABEL + '" aria-label="' + ADMIN_LABEL + '">' +
-          avatar("u/8ven0m8", 32) + "</a></div>";
+          userAvatar("8ven0m8", "", 32) + "</a></div>";
       }
-      return accountMenu(avatar("u/8ven0m8", 32), CMS_LABEL, "Signed in to the CMS only. Log in to the site to comment and vote.",
+      return accountMenu(userAvatar("8ven0m8", "", 32), CMS_LABEL, "Signed in to the CMS only. Log in to the site to comment and vote.",
         menuItem("brief", "Admin", AUTH.loginUrl) + menuItem("github", "Log in", "", " data-login"), " cms-only");
     }
     return '<div class="auth" id="auth">' +
@@ -294,7 +335,7 @@
     var signedIn = !!A.viewer || isDecapAdmin();
     $$("#moreMenu [data-signup]").forEach(function (b) { b.hidden = signedIn; });
   }
-  A.onChange(paintAuth);
+  A.onChange(function () { paintAuth(); if (SB) paintJoin(); });
 
   /* Account dropdown: same disclosure behaviour as the "..." menu. Handlers are on document so they survive repaints. */
   function setAuthMenu(open) {
@@ -579,8 +620,8 @@
   }
 
   window.RPS = {
-    $: $, $$: $$, esc: esc, fmt: fmt, ico: ico, avatar: avatar, userAvatar: userAvatar, userUrl: userUrl, auth: A, stripTags: stripTags,
-    voteHTML: voteHTML, toast: toast, paintJoin: paintJoin, setRailActive: setRailActive, openModal: openModal,
+    $: $, $$: $$, esc: esc, fmt: fmt, ico: ico, avatar: avatar, userAvatar: userAvatar, userUrl: userUrl, authorHTML: authorHTML, bareName: bareName, isMod: isMod, auth: A, stripTags: stripTags,
+    setAdminAvatar: setAdminAvatar, voteHTML: voteHTML, toast: toast, paintJoin: paintJoin, setRailActive: setRailActive, openModal: openModal,
     boot: boot
   };
 })();

@@ -38,6 +38,7 @@ collections:
             fields:
               - {label: Post id (URL slug), name: id, widget: string, hint: 'Used in post.html?id=<slug>. Lowercase letters, digits and dashes. Do not change it for an existing post: links point at it.'}
               - {label: Flair, name: flair, widget: select, options: [Project, Research, Experience, Certification, Meta]}
+              - {label: Author, name: author, widget: string, hint: 'u/name', pattern: ['^u/[A-Za-z0-9_-]{3,20}$', 'Write it like u/quiet_gradient (3 to 20 letters, digits, _ or -).']}
               - {label: Pinned by moderators, name: pinned, widget: boolean, required: false, default: false, hint: 'Pinned posts always sit at the top of the feed.'}
               - {label: Hot rank, name: hotRank, widget: number, value_type: int, min: 0, hint: 'Order on the Hot tab. 0 = first, 1 = second, and so on.'}
               - {label: Date, name: date, widget: datetime, date_format: 'YYYY-MM-DD', time_format: false, format: 'YYYY-MM-DD', hint: 'Only used to sort the New tab.'}
@@ -82,8 +83,8 @@ collections:
                 summary: '{{fields.a}}: {{fields.b}}'
                 hint: 'Comment tree. Each comment can have Replies, up to 3 levels deep.'
                 fields:
-                  - {label: Author, name: a, widget: string, hint: 'e.g. u/8ven0m8'}
-                  - {label: Original poster (shows the OP badge), name: op, widget: boolean, required: false, default: false}
+                  - {label: Author, name: a, widget: string, hint: 'e.g. u/coffee_machine. Use the post author''s name for the OP badge.'}
+                  - {label: Original poster (older flag, not used any more), name: op, widget: boolean, required: false, default: false, hint: 'The OP badge is automatic: it shows when the comment author is the same as the post author.'}
                   - {label: Score, name: v, widget: number, value_type: int}
                   - {label: Comment (HTML), name: b, widget: text}
                   - label: Replies
@@ -94,7 +95,7 @@ collections:
                     summary: '{{fields.a}}: {{fields.b}}'
                     fields:
                       - {label: Author, name: a, widget: string}
-                      - {label: Original poster (shows the OP badge), name: op, widget: boolean, required: false, default: false}
+                      - {label: Original poster (older flag, not used any more), name: op, widget: boolean, required: false, default: false, hint: 'The OP badge is automatic: it shows when the comment author is the same as the post author.'}
                       - {label: Score, name: v, widget: number, value_type: int}
                       - {label: Comment (HTML), name: b, widget: text}
                       - label: Replies
@@ -105,7 +106,7 @@ collections:
                         summary: '{{fields.a}}: {{fields.b}}'
                         fields:
                           - {label: Author, name: a, widget: string}
-                          - {label: Original poster (shows the OP badge), name: op, widget: boolean, required: false, default: false}
+                          - {label: Original poster (older flag, not used any more), name: op, widget: boolean, required: false, default: false, hint: 'The OP badge is automatic: it shows when the comment author is the same as the post author.'}
                           - {label: Score, name: v, widget: number, value_type: int}
                           - {label: Comment (HTML), name: b, widget: text}
                           - label: Replies
@@ -116,7 +117,7 @@ collections:
                             summary: '{{fields.a}}: {{fields.b}}'
                             fields:
                               - {label: Author, name: a, widget: string}
-                              - {label: Original poster (shows the OP badge), name: op, widget: boolean, required: false, default: false}
+                              - {label: Original poster (older flag, not used any more), name: op, widget: boolean, required: false, default: false, hint: 'The OP badge is automatic: it shows when the comment author is the same as the post author.'}
                               - {label: Score, name: v, widget: number, value_type: int}
                               - {label: Comment (HTML), name: b, widget: text}
 
@@ -157,7 +158,6 @@ collections:
             summary: '{{fields.name}}'
             fields:
               - {label: Name, name: name, widget: string}
-              - {label: Avatar, name: avatar, widget: image, required: false}
           - label: Tech stack
             name: stack
             widget: list

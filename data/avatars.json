@@ -1,0 +1,9 @@
+{
+  "_note": "Every image in images/avatars/ must be listed here (a static site cannot list a folder). Order = order of the cycle. Add new images to the END so existing users keep their picture.",
+  "files": [
+    "avatar1.png",
+    "avatar2.png",
+    "avatar3.png",
+    "avatar4.png"
+  ]
+}

@@ -18,7 +18,7 @@ window.RPS_DATA.then(function () {
     return (list || []).reduce(function (n, c) { return n + 1 + countComments(c.r); }, 0);
   }
   function haystack(p) {
-    if (!p._hay) p._hay = [p.title, p.flair, (p.tags || []).join(" "), R.stripTags(p.body)].join(" ").toLowerCase();
+    if (!p._hay) p._hay = [p.title, p.author, p.flair, (p.tags || []).join(" "), R.stripTags(p.body)].join(" ").toLowerCase();
     return p._hay;
   }
   var V = window.RPS_VOTES;
@@ -43,8 +43,8 @@ window.RPS_DATA.then(function () {
   function cardHTML(p) {
     var href = "post.html?id=" + encodeURIComponent(p.id);
     var h = '<article class="post-card' + (p.pinned ? " is-pinned" : "") + '">' +
-      '<div class="pc-head">' + R.avatar("u/8ven0m8", 24) +
-      '<a class="pc-sub" href="index.html">u/8ven0m8</a>' +
+      '<div class="pc-head">' + R.avatar(p.author, 24) +
+      R.authorHTML(p.author, "pc-user") +
       (p.dateLabel ? '<span class="sep">&bull;</span><span class="muted">' + esc(p.dateLabel) + "</span>" : "") +
       (p.pinned ? '<span class="pin-badge">' + ico("pin", 14) + "Pinned by moderators</span>" : "") +
       "</div>" +
@@ -129,7 +129,7 @@ window.RPS_DATA.then(function () {
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
-    var logo = e.target.closest("a.logo, a.pc-sub");
+    var logo = e.target.closest("a.logo");
     if (logo) { e.preventDefault(); state.q = ""; state.flair = ""; state.sort = "hot"; setSearchBox(""); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
   });
   document.addEventListener("rps:search", function (e) { state.q = e.detail.trim(); render(); });
