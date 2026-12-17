@@ -2,8 +2,7 @@
 (function () {
   "use strict";
 
-  var SB = window.SIDEBAR;
-  var POSTS = window.POSTS;
+  var SB; // window.SIDEBAR, assigned in boot() once data/sidebar.json has loaded
 
   /* ---------- helpers ---------- */
   function $(s, r) { return (r || document).querySelector(s); }
@@ -58,6 +57,7 @@
     linkedin: '<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/>'
   };
   var FILLED = {
+    dots: '<circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>',
     kaggle: '<path d="M18.825 23.859h-3.416l-5.751-7.784-2.614 2.474v5.31H3.644V.141h3.4v13.567l7.747-8.848h4.281l-7.072 7.876 7.825 11.283z"/>',
     hf: '<path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm-3 7a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm-6.75 6.5c0-.414.336-.75.75-.75h6c.414 0 .75.336.75.75-.75 2-2.25 3-3.75 3s-3-1-3.75-3z"/>',
     x: '<path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>'
@@ -96,6 +96,8 @@
       b.setAttribute("aria-label", t === "light" ? "Switch to dark theme" : "Switch to light theme");
       b.setAttribute("title", t === "light" ? "Dark theme" : "Light theme");
     }
+    var mt = $("#moreTheme");
+    if (mt) mt.innerHTML = ico(t === "light" ? "moon" : "sun", 20) + "<span>" + (t === "light" ? "Dark theme" : "Light theme") + "</span>";
   }
 
   /* ---------- toast ---------- */
@@ -184,10 +186,19 @@
       '<input id="searchInput" type="search" name="q" placeholder="Search u/PranjalSapkota" aria-label="Search posts in u/PranjalSapkota" enterkeyhint="search">' +
       '<button type="button" class="search-clear" id="searchClear" aria-label="Clear search" hidden>' + ico("close", 16) + "</button></form>" +
       '<div class="top-actions">' +
-      '<button type="button" class="icon-btn" id="themeBtn"></button>' +
-      '<button type="button" class="icon-btn" data-open="contact" aria-label="Message the mods" title="Message the mods">' + ico("comment", 22) + "</button>" +
-      '<a class="top-avatar" href="post.html?id=welcome" aria-label="u/PranjalSapkota: welcome post" title="u/PranjalSapkota"><img src="images/avatar.png" alt="" width="32" height="32"></a></div>';
+      '<button type="button" class="icon-btn hide-xs" id="themeBtn"></button>' +
+      '<button type="button" class="icon-btn hide-xs" data-open="contact" aria-label="Message the mods" title="Message the mods">' + ico("comment", 22) + "</button>" +
+      authHTML() +
+      '<div class="more"><button type="button" class="icon-btn" id="moreBtn" aria-label="More options" aria-haspopup="true" aria-expanded="false" aria-controls="moreMenu">' + ico("dots", 22) + "</button>" +
+      '<div class="menu" id="moreMenu" hidden>' +
+      '<button type="button" class="nav-item only-xs" data-signup>' + ico("popular", 20) + "<span>Sign Up</span></button>" +
+      '<button type="button" class="nav-item only-xs" id="moreTheme"></button>' +
+      '<button type="button" class="nav-item only-xs" data-open="contact">' + ico("comment", 20) + "<span>Message the mods</span></button>" +
+      '<button type="button" class="nav-item" data-open="resume">' + ico("file", 20) + "<span>Resume</span></button>" +
+      '<a class="nav-item" href="admin/">' + ico("brief", 20) + "<span>Site admin</span></a>" +
+      "</div></div></div>";
 
+    initMoreMenu();
     var page = document.body.getAttribute("data-page");
     var input = $("#searchInput"), clear = $("#searchClear");
     function sync() { clear.hidden = !input.value; }
@@ -203,9 +214,61 @@
       e.preventDefault();
       if (page !== "feed" && input.value.trim()) location.href = "index.html?q=" + encodeURIComponent(input.value.trim());
     });
-    $("#themeBtn").addEventListener("click", function () { setTheme(getTheme() === "dark" ? "light" : "dark"); });
+    $("#themeBtn").addEventListener("click", toggleTheme);
+    $("#moreTheme").addEventListener("click", toggleTheme);
     setTheme(getTheme());
   }
+
+  /* ---------- auth buttons (logged-out header) ---------- */
+  /* Viewer accounts don't exist yet. To open sign-ups later, replace AUTH.signUp (e.g. navigate to a sign-up page). */
+  var AUTH = {
+    loginUrl: "admin/",                       // Decap CMS: "Login with GitHub"
+    signUpMessage: "Sign-ups aren't open yet.",
+    signUp: function () { toast(AUTH.signUpMessage); }
+  };
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest("[data-signup]")) return;
+    e.preventDefault();
+    AUTH.signUp();
+  });
+
+  /* Display-only: Decap keeps the signed-in GitHub user under "decap-cms-user" after /admin/ login.
+     Only login + avatar are read here (never the token). GitHub itself decides who may edit. */
+  function adminUser() {
+    try {
+      var u = JSON.parse(localStorage.getItem("decap-cms-user"));
+      if (!u || !(u.token || u.login)) return null;
+      var av = /^https:\/\/avatars\.githubusercontent\.com\//.test(u.avatar_url || "") ? u.avatar_url : "";
+      return { login: String(u.login || u.name || "admin"), avatar: av };
+    } catch (e) { return null; }
+  }
+  function authHTML() {
+    var u = adminUser();
+    if (u) {
+      return '<div class="auth"><a class="auth-user" href="' + AUTH.loginUrl + '" title="Signed in as ' + esc(u.login) + '">' +
+        (u.avatar ? '<img src="' + esc(u.avatar) + '" alt="" width="32" height="32" referrerpolicy="no-referrer">' : "") +
+        "<span>Admin</span></a></div>";
+    }
+    return '<div class="auth">' +
+      '<button type="button" class="btn grey hide-xs" data-signup>Sign Up</button>' +
+      '<a class="btn brand" href="' + AUTH.loginUrl + '">Log In</a></div>';
+  }
+
+  /* "..." overflow menu: simple disclosure (button + panel), closes on outside click / Escape / item click. */
+  function initMoreMenu() {
+    var btn = $("#moreBtn"), menu = $("#moreMenu");
+    function set(open) {
+      menu.hidden = !open;
+      btn.setAttribute("aria-expanded", String(open));
+    }
+    btn.addEventListener("click", function (e) { e.stopPropagation(); set(menu.hidden); });
+    menu.addEventListener("click", function (e) { if (e.target.closest("a, button")) set(false); });
+    document.addEventListener("click", function (e) { if (!menu.hidden && !e.target.closest(".more")) set(false); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !menu.hidden) { set(false); btn.focus(); }
+    });
+  }
+  function toggleTheme() { setTheme(getTheme() === "dark" ? "light" : "dark"); }
 
   /* ---------- left rail ---------- */
   function railLink(icon, label, href, extra) {
@@ -407,6 +470,7 @@
 
   /* ---------- boot ---------- */
   function boot() {
+    SB = window.SIDEBAR;
     renderTopbar();
     renderRail();
     renderSidebar();
@@ -423,6 +487,6 @@
   window.RPS = {
     $: $, $$: $$, esc: esc, fmt: fmt, ico: ico, avatar: avatar, stripTags: stripTags,
     voteHTML: voteHTML, toast: toast, paintJoin: paintJoin, setRailActive: setRailActive, openModal: openModal,
-    posts: POSTS, boot: boot
+    boot: boot
   };
 })();

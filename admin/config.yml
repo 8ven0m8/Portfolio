@@ -1,0 +1,197 @@
+# Decap CMS config for u/PranjalSapkota.   Editor: https://pranjalsapkota.com.np/admin/
+#
+# Who may edit: only GitHub accounts with WRITE access to 8ven0m8/Portfolio can save here.
+# GitHub enforces that on every commit. There is no password or secret in this file.
+# Setup steps (GitHub OAuth App + Cloudflare Worker): see ADMIN_SETUP.txt in the repo root.
+
+backend:
+  name: github
+  repo: 8ven0m8/Portfolio
+  branch: main
+  base_url: https://sveltia-cms-auth.sapkotapranjal25.workers.dev
+
+# Local trial: run `npx decap-server` in the repo root, serve the folder (python3 -m http.server 8000)
+# and open http://localhost:8000/admin/. Steps: ADMIN_SETUP.txt, part 1.
+# Decap only uses this on localhost; on pranjalsapkota.com.np it is ignored.
+local_backend: true
+
+publish_mode: simple      # every Save/Publish commits straight to main (GitHub Pages redeploys)
+site_url: https://pranjalsapkota.com.np
+media_folder: images      # uploads are committed here ...
+public_folder: /images    # ... and referenced on the site as /images/<file>
+
+collections:
+  - name: posts
+    label: Posts
+    description: Every post on the feed. The Hot tab order comes from "Hot rank"; the New tab order from "Date".
+    files:
+      - name: posts
+        label: All posts
+        file: data/posts.json
+        format: json
+        fields:
+          - label: Posts
+            name: posts
+            widget: list
+            label_singular: Post
+            summary: '{{fields.flair}} | {{fields.title}}'
+            fields:
+              - {label: Post id (URL slug), name: id, widget: string, hint: 'Used in post.html?id=<slug>. Lowercase letters, digits and dashes. Do not change it for an existing post: links point at it.'}
+              - {label: Flair, name: flair, widget: select, options: [Project, Research, Experience, Certification, Meta]}
+              - {label: Pinned by moderators, name: pinned, widget: boolean, required: false, default: false, hint: 'Pinned posts always sit at the top of the feed.'}
+              - {label: Hot rank, name: hotRank, widget: number, value_type: int, min: 0, hint: 'Order on the Hot tab. 0 = first, 1 = second, and so on.'}
+              - {label: Date, name: date, widget: datetime, date_format: 'YYYY-MM-DD', time_format: false, format: 'YYYY-MM-DD', hint: 'Only used to sort the New tab.'}
+              - {label: Date label, name: dateLabel, widget: string, required: false, hint: 'Shown next to the post, e.g. "Aug 2026". Leave empty to show none.'}
+              - {label: Votes (seed score), name: votes, widget: number, value_type: int, hint: 'Made-up starting score. A visitor''s own vote is added on top.'}
+              - {label: Title, name: title, widget: string}
+              - label: Tags
+                name: tags
+                widget: list
+                required: false
+                field: {label: Tag, name: tag, widget: string}
+                hint: 'Tags show as chips and are searchable.'
+              - label: Links
+                name: links
+                widget: list
+                required: false
+                label_singular: Link
+                summary: '{{fields.label}}'
+                fields:
+                  - {label: Label, name: label, widget: string}
+                  - {label: URL, name: url, widget: string, hint: 'https://... or a site file such as resume.pdf'}
+              - {label: Image (single), name: image, widget: image, required: false, hint: 'Used when the post has no gallery.'}
+              - {label: Image alt text, name: imageAlt, widget: string, required: false}
+              - label: Gallery
+                name: gallery
+                widget: list
+                required: false
+                label_singular: Slide
+                summary: '{{fields.caption}}'
+                hint: 'Swipeable multi-image post. When present it replaces the single image.'
+                fields:
+                  - {label: Image, name: src, widget: image}
+                  - {label: Alt text, name: alt, widget: string}
+                  - {label: Caption, name: caption, widget: string, required: false}
+                  - {label: Verify link (URL), name: link, widget: string, required: false}
+              - {label: Body (HTML), name: body, widget: text, hint: 'Trusted HTML: <p>, <h3>, <ul>, <a href="post.html?id=slug">. Not Markdown.'}
+              - label: Comments
+                name: comments
+                widget: list
+                required: false
+                label_singular: Comment
+                summary: '{{fields.a}}: {{fields.b}}'
+                hint: 'Comment tree. Each comment can have Replies, up to 3 levels deep.'
+                fields:
+                  - {label: Author, name: a, widget: string, hint: 'e.g. u/PranjalSapkota'}
+                  - {label: Original poster (shows the OP badge), name: op, widget: boolean, required: false, default: false}
+                  - {label: Score, name: v, widget: number, value_type: int}
+                  - {label: Comment (HTML), name: b, widget: text}
+                  - label: Replies
+                    name: r
+                    widget: list
+                    required: false
+                    label_singular: Reply
+                    summary: '{{fields.a}}: {{fields.b}}'
+                    fields:
+                      - {label: Author, name: a, widget: string}
+                      - {label: Original poster (shows the OP badge), name: op, widget: boolean, required: false, default: false}
+                      - {label: Score, name: v, widget: number, value_type: int}
+                      - {label: Comment (HTML), name: b, widget: text}
+                      - label: Replies
+                        name: r
+                        widget: list
+                        required: false
+                        label_singular: Reply
+                        summary: '{{fields.a}}: {{fields.b}}'
+                        fields:
+                          - {label: Author, name: a, widget: string}
+                          - {label: Original poster (shows the OP badge), name: op, widget: boolean, required: false, default: false}
+                          - {label: Score, name: v, widget: number, value_type: int}
+                          - {label: Comment (HTML), name: b, widget: text}
+                          - label: Replies
+                            name: r
+                            widget: list
+                            required: false
+                            label_singular: Reply
+                            summary: '{{fields.a}}: {{fields.b}}'
+                            fields:
+                              - {label: Author, name: a, widget: string}
+                              - {label: Original poster (shows the OP badge), name: op, widget: boolean, required: false, default: false}
+                              - {label: Score, name: v, widget: number, value_type: int}
+                              - {label: Comment (HTML), name: b, widget: text}
+
+  - name: sidebar
+    label: Sidebar and links
+    description: About box, rules, moderators, tech stack, certifications and social links.
+    files:
+      - name: sidebar
+        label: Sidebar
+        file: data/sidebar.json
+        format: json
+        fields:
+          - {label: Community name, name: name, widget: string}
+          - {label: Community icon, name: icon, widget: image, required: false}
+          - label: About
+            name: about
+            widget: object
+            fields:
+              - {label: Bio, name: bio, widget: text}
+              - {label: Location, name: location, widget: string}
+              - {label: Status line, name: status, widget: string}
+              - {label: Members (joke counter), name: members, widget: number, value_type: int}
+              - {label: Online (joke counter), name: online, widget: number, value_type: int}
+              - {label: Rank, name: rank, widget: string}
+              - {label: Rank note, name: rankNote, widget: string}
+          - label: Community rules
+            name: rules
+            widget: list
+            label_singular: Rule
+            summary: '{{fields.t}}'
+            fields:
+              - {label: Rule, name: t, widget: string}
+              - {label: Explanation, name: d, widget: text}
+          - label: Moderators
+            name: mods
+            widget: list
+            label_singular: Moderator
+            summary: '{{fields.name}}'
+            fields:
+              - {label: Name, name: name, widget: string}
+              - {label: Avatar, name: avatar, widget: image, required: false}
+          - label: Tech stack
+            name: stack
+            widget: list
+            label_singular: Category
+            summary: '{{fields.cat}}'
+            fields:
+              - {label: Category, name: cat, widget: string}
+              - label: Items
+                name: items
+                widget: list
+                field: {label: Item, name: item, widget: string}
+          - label: Certifications
+            name: certs
+            widget: list
+            label_singular: Certification
+            summary: '{{fields.label}}'
+            fields:
+              - {label: Label, name: label, widget: string}
+              - {label: URL, name: url, widget: string}
+              - {label: Related post id, name: post, widget: string, required: false}
+          - label: Links
+            name: links
+            widget: list
+            label_singular: Link
+            summary: '{{fields.label}}'
+            fields:
+              - {label: Label, name: label, widget: string}
+              - {label: URL, name: url, widget: string}
+              - {label: Icon, name: icon, widget: select, options: [github, linkedin, kaggle, hf, x, mail]}
+          - {label: Contact email, name: email, widget: string}
+          - label: Contact form (Web3Forms)
+            name: web3
+            widget: object
+            hint: 'The Web3Forms access key is a public, client-side key by design (it is visible in the page source). Leave it as is unless you rotate it.'
+            fields:
+              - {label: Access key, name: accessKey, widget: string}
+              - {label: Endpoint, name: endpoint, widget: string}

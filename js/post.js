@@ -1,5 +1,5 @@
 /* u/PranjalSapkota: single post page (post.html?id=<slug>). */
-(function () {
+window.RPS_DATA.then(function () {
   "use strict";
   var R = window.RPS, $ = R.$, esc = R.esc, ico = R.ico;
   var POSTS = window.POSTS;
@@ -93,4 +93,4 @@
     var collapsed = c.classList.toggle("collapsed");
     $(".c-line", c).setAttribute("aria-expanded", String(!collapsed));
   });
-})();
+});

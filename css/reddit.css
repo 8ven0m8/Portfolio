@@ -19,6 +19,8 @@
   --down: #6a5cff;
   --join: #115bca;
   --join-hover: #0a449b;
+  --brand: #d93900;
+  --brand-hover: #b53000;
   --green: #46d160;
   --focus: #8fb0ff;
   --banner: linear-gradient(115deg, #0e3a52 0%, #1f5f8b 42%, #3a3d8f 100%);
@@ -43,6 +45,8 @@
   --down: #5a4be0;
   --join: #0045ac;
   --join-hover: #003580;
+  --brand: #d93900;
+  --brand-hover: #b53000;
   --green: #0b7a2d;
   --focus: #0045ac;
   --banner: linear-gradient(115deg, #9fd0ee 0%, #6aa8dd 45%, #8d90e0 100%);
@@ -102,12 +106,12 @@ main:focus { outline: none; }
   background: var(--bg); border-bottom: 1px solid var(--border-faint);
 }
 .menu-btn { display: none; }
-.logo { display: inline-flex; align-items: center; gap: 8px; min-width: 240px; color: var(--text); }
+.logo { display: inline-flex; align-items: center; flex: none; gap: 8px; min-width: 240px; color: var(--text); }
 .logo:hover { text-decoration: none; }
 .logo-word { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; color: #ff4500; line-height: 1; }
 [data-theme="dark"] .logo-word { color: #fff; }
 .search {
-  flex: 1; max-width: 640px; margin: 0 auto; height: 40px; position: relative;
+  flex: 1; min-width: 0; max-width: 640px; margin: 0 auto; height: 40px; position: relative;
   display: flex; align-items: center;
   background: var(--pill); border: 1px solid transparent; border-radius: 20px;
 }
@@ -122,7 +126,7 @@ main:focus { outline: none; }
 .search input::-webkit-search-cancel-button { display: none; }
 .search-clear { display: grid; place-items: center; width: 32px; height: 32px; margin-right: 4px; border: 0; background: transparent; color: var(--muted); border-radius: 50%; }
 .search-clear:hover { background: var(--hover); }
-.top-actions { min-width: 140px; display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+.top-actions { flex: none; min-width: 140px; display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
 .icon-btn {
   display: inline-grid; place-items: center; width: 40px; height: 40px; flex: none;
   border: 0; border-radius: 50%; background: transparent; color: var(--text);
@@ -130,6 +134,21 @@ main:focus { outline: none; }
 .icon-btn:hover { background: var(--hover); text-decoration: none; }
 .top-avatar { margin-left: 4px; border-radius: 50%; overflow: hidden; width: 32px; height: 32px; flex: none; }
 .top-avatar img { width: 32px; height: 32px; object-fit: cover; object-position: 50% 12%; }
+
+/* auth pair + "..." overflow menu */
+.auth { display: flex; align-items: center; flex: none; gap: 8px; margin-left: 4px; }
+.auth .btn { height: 40px; padding: 0 16px; font-size: 14px; }
+.auth-user { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px 0 4px; border-radius: 999px; color: var(--text); font-size: 14px; font-weight: 600; }
+.auth-user:hover { background: var(--hover); text-decoration: none; }
+.auth-user img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; background: var(--pill); }
+.more { position: relative; flex: none; }
+.menu {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; min-width: 210px; padding: 6px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+.menu[hidden] { display: none; }
+.menu .nav-item { width: 100%; }
+.menu .only-xs { display: none; }
 
 /* ---------- shell and rail ---------- */
 .shell { padding-top: 56px; }
@@ -190,6 +209,11 @@ main:focus { outline: none; }
 .btn.secondary { background: transparent; border-color: var(--border); color: var(--text); }
 .btn.secondary:hover { background: var(--hover); }
 .btn.block { width: 100%; }
+/* Logged-out header pair, as on reddit.com: grey "Sign Up" pill + orange-red "Log In" pill */
+.btn.grey { background: var(--pill); color: var(--text); }
+.btn.grey:hover { background: var(--pill-hover); }
+.btn.brand { background: var(--brand); color: #fff; }
+.btn.brand:hover { background: var(--brand-hover); }
 .link-btn { background: none; border: 0; padding: 0; color: var(--link); font-weight: 600; }
 .link-btn:hover { text-decoration: underline; }
 
@@ -479,6 +503,12 @@ main:focus { outline: none; }
   .post-col { padding: 12px 0 0; }
   .crumbs { padding: 0 12px; }
   .post-full, .comments { padding-left: 12px; padding-right: 12px; }
+}
+
+/* Compact header: only "Log In" + "..." stay; Sign Up, theme and message move into the "..." menu. */
+@media (max-width: 767px) {
+  .hide-xs { display: none !important; }
+  .menu .only-xs { display: flex; }
 }
 
 @media (max-width: 599px) {

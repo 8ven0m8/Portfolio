@@ -1,5 +1,5 @@
 /* u/PranjalSapkota: feed page. Sort tabs, flair chips, search filter, post cards. */
-(function () {
+window.RPS_DATA.then(function () {
   "use strict";
   var R = window.RPS, $ = R.$, esc = R.esc, ico = R.ico;
   var POSTS = window.POSTS, FLAIRS = window.FLAIRS;
@@ -137,4 +137,4 @@
 
   setSearchBox(state.q);
   render();
-})();
+});
