@@ -4,9 +4,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>u/PranjalSapkota</title>
-  <meta name="description" content="u/PranjalSapkota: the portfolio of Pranjal Sapkota, a CS engineering student at VIT Vellore building agentic AI systems and full-stack products. Projects, research, experience and certifications, as posts.">
-  <meta property="og:title" content="u/PranjalSapkota">
+  <title>r/PranjalSapkota</title>
+  <meta name="description" content="r/PranjalSapkota: the portfolio of Pranjal Sapkota, a CS engineering student at VIT Vellore building agentic AI systems and full-stack products. Projects, research, experience and certifications, as posts.">
+  <meta property="og:title" content="r/PranjalSapkota">
   <meta property="og:description" content="Portfolio of Pranjal Sapkota: agentic AI systems, machine learning research and full-stack products.">
   <meta name="theme-color" content="#0b1416">
   <link rel="icon" type="image/x-icon" href="images/favicon.ico">
@@ -34,15 +34,14 @@
         <!-- Community header: banner + round icon + name + Join -->
         <section class="community" aria-label="Community header">
           <!--
-            BANNER PLACEHOLDER
-            This block is a plain CSS gradient (see .banner in css/reddit.css).
-            To use a real banner, add images/banner.webp and set, in css/reddit.css:
-              .banner { background-image: url("../images/banner.webp"); background-size: cover; background-position: center; }
+            BANNER: images/banner.webp (print("Pranjal") on charcoal, 1248x316).
+            Styled by .banner in css/reddit.css: background-size: contain, centred, on a charcoal
+            background-color matched to the image so the text is never cropped and edges blend.
           -->
-          <div class="banner" role="img" aria-label="Community banner (placeholder)"></div>
+          <div class="banner" role="img" aria-label="Banner: print(&quot;Pranjal&quot;)"></div>
           <div class="community-bar">
             <img class="community-icon" src="images/photo.webp" alt="Portrait of Pranjal Sapkota" width="80" height="80">
-            <h1 class="community-name">u/PranjalSapkota</h1>
+            <h1 class="community-name">r/PranjalSapkota</h1>
             <div class="community-actions">
               <button type="button" class="btn secondary only-narrow" data-about-toggle aria-expanded="false" aria-controls="sidebar">About</button>
               <button type="button" class="btn secondary" data-open="contact">Message the mods</button>
@@ -60,7 +59,7 @@
             <div class="result-note" id="resultNote" aria-live="polite" hidden></div>
             <ul class="feed" id="feed" aria-label="Posts"></ul>
             <div class="empty" id="empty" hidden></div>
-            <noscript><p class="empty">u/PranjalSapkota needs JavaScript to show its posts. The resume is at <a href="resume.pdf">resume.pdf</a>.</p></noscript>
+            <noscript><p class="empty">r/PranjalSapkota needs JavaScript to show its posts. The resume is at <a href="resume.pdf">resume.pdf</a>.</p></noscript>
           </main>
           <aside class="sidebar" id="sidebar" aria-label="About this community"></aside>
         </div>
@@ -71,6 +70,8 @@
   <div id="modals"></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="js/supabase-config.js"></script>
+  <script src="js/auth.js"></script>
   <script src="js/data.js"></script>
   <script src="js/app.js"></script>
   <script src="js/gallery.js"></script>

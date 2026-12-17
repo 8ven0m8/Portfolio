@@ -1,4 +1,4 @@
-/* u/PranjalSapkota: single post page (post.html?id=<slug>). */
+/* r/PranjalSapkota: single post page (post.html?id=<slug>). */
 window.RPS_DATA.then(function () {
   "use strict";
   var R = window.RPS, $ = R.$, esc = R.esc, ico = R.ico;
@@ -16,8 +16,8 @@ window.RPS_DATA.then(function () {
   }
 
   if (!post) {
-    document.title = "Post not found · u/PranjalSapkota";
-    main.innerHTML = '<div class="empty"><div class="empty-ico">' + ico("search", 40) + '</div><h1>That post doesn\'t exist</h1><p>It may have been removed, or the link is wrong.</p><a class="btn primary" href="index.html">Back to u/PranjalSapkota</a></div>';
+    document.title = "Post not found · r/PranjalSapkota";
+    main.innerHTML = '<div class="empty"><div class="empty-ico">' + ico("search", 40) + '</div><h1>That post doesn\'t exist</h1><p>It may have been removed, or the link is wrong.</p><a class="btn primary" href="index.html">Back to r/PranjalSapkota</a></div>';
     return;
   }
 
@@ -40,13 +40,13 @@ window.RPS_DATA.then(function () {
   }
 
   var total = countComments(post.comments);
-  var h = '<nav class="crumbs" aria-label="Breadcrumb"><a class="icon-btn" href="index.html" aria-label="Back to u/PranjalSapkota">' + ico("back", 20) + "</a>" +
-    R.avatar("u/PranjalSapkota", 28) + '<a class="pc-sub" href="index.html">u/PranjalSapkota</a>' +
+  var h = '<nav class="crumbs" aria-label="Breadcrumb"><a class="icon-btn" href="index.html" aria-label="Back to r/PranjalSapkota">' + ico("back", 20) + "</a>" +
+    R.avatar("r/PranjalSapkota", 28) + '<a class="pc-sub" href="index.html">r/PranjalSapkota</a>' +
     (post.dateLabel ? '<span class="sep">&bull;</span><span class="muted">' + esc(post.dateLabel) + "</span>" : "") +
     (post.pinned ? '<span class="pin-badge">' + ico("pin", 14) + "Pinned by moderators</span>" : "") +
     '<button type="button" class="btn secondary only-narrow" data-about-toggle aria-expanded="false" aria-controls="sidebar">About</button></nav>';
 
-  h += '<article class="post-full"><p class="byline muted">Posted by <a href="post.html?id=welcome">u/PranjalSapkota</a></p>' +
+  h += '<article class="post-full"><p class="byline muted">' + R.avatar("u/8ven0m8", 20) + 'Posted by <a href="post.html?id=welcome">u/8ven0m8</a></p>' +
     "<h1>" + esc(post.title) + "</h1>" +
     '<a class="flair" data-f="' + post.flair + '" href="index.html?flair=' + post.flair + '">' + esc(post.flair) + "</a>" +
     '<div class="post-body">' + post.body + "</div>";
@@ -79,7 +79,7 @@ window.RPS_DATA.then(function () {
   main.innerHTML = h;
   R.gallery.init(main);
 
-  document.title = post.title + " : u/PranjalSapkota";
+  document.title = post.title + " : r/PranjalSapkota";
   var desc = R.stripTags(post.body).replace(/\s+/g, " ").trim().slice(0, 200);
   var md = document.querySelector('meta[name="description"]');
   if (md) md.setAttribute("content", desc);

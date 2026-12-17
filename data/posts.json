@@ -8,7 +8,7 @@
       "date": "2026-12-17",
       "dateLabel": "Dec 2026",
       "votes": 2417,
-      "title": "Welcome to u/PranjalSapkota: who I am and what's here",
+      "title": "Welcome to r/PranjalSapkota: who I am and what's here",
       "tags": [
         "About",
         "Agentic AI",
@@ -32,7 +32,7 @@
       "body": "\n<p>Hi, I'm Pranjal. I'm a computer science engineering student at VIT Vellore (B.Tech, 2023 to 2027), based in Kathmandu, Nepal. I build agentic AI systems and full-stack products.</p>\n<p><strong>Currently:</strong> Intern at Channakya Software.</p>\n<h3>What's in this sub</h3>\n<p>This subreddit is my portfolio. Every piece of work is a post, and the flair tells you what kind:</p>\n<ul>\n  <li><strong>Research</strong>: <a href=\"post.html?id=faultbench\">FaultBench-Industrial</a> and <a href=\"post.html?id=pathogen-cnn-vs-vit\">CNNs vs Vision Transformers on pathogen plates</a></li>\n  <li><strong>Project</strong>: <a href=\"post.html?id=fluxapply\">FluxApply</a>, the <a href=\"post.html?id=mcp-react-chatbot\">MCP ReAct chatbot</a>, <a href=\"post.html?id=smallllm\">SmallLLM</a> and <a href=\"post.html?id=credit-card-fraud\">Credit Card Fraud Detection</a></li>\n  <li><strong>Experience</strong>: <a href=\"post.html?id=vit-btech\">B.Tech at VIT</a> and <a href=\"post.html?id=independent-research\">independent research</a></li>\n  <li><strong>Certification</strong>: the <a href=\"post.html?id=quantum-ai-workshop\">Quantum AI workshop</a>, <a href=\"post.html?id=code-in-place\">Code in Place</a>, <a href=\"post.html?id=innovation-x\">INNOVATION-X</a> and the <a href=\"post.html?id=kaggle-certs\">Kaggle certs megathread</a></li>\n</ul>\n<h3>What I like working on</h3>\n<p>The whole pipeline, from a LangGraph node diagram on paper to a webhook firing in production. Outside coursework I've built LLM orchestration tools, deep learning systems, computer vision systems and reinforcement-learning simulations.</p>\n<h3>Housekeeping</h3>\n<p>Sort with Hot, New or Top, filter with the flair chips, or use the search box. The community rules are in the sidebar. For collaborations or questions, use <strong>Message the mods</strong>.</p>",
       "comments": [
         {
-          "a": "u/PranjalSapkota",
+          "a": "u/8ven0m8",
           "op": true,
           "v": 312,
           "b": "Quick map if you only have two minutes: <a href=\"post.html?id=fluxapply\">FluxApply</a> is the production SaaS, <a href=\"post.html?id=faultbench\">FaultBench</a> is the research paper, and the <a href=\"post.html?id=kaggle-certs\">megathread</a> has every verify link.",
@@ -50,7 +50,7 @@
           "b": "I read the rules before the posts, as one does. Rule 3 is my favourite.",
           "r": [
             {
-              "a": "u/PranjalSapkota",
+              "a": "u/8ven0m8",
               "op": true,
               "v": 96,
               "b": "Rule 3 exists because of FluxApply. The story is in that post."
@@ -63,7 +63,7 @@
           "b": "Joined. Please enable notifications for every new benchmark.",
           "r": [
             {
-              "a": "u/PranjalSapkota",
+              "a": "u/8ven0m8",
               "op": true,
               "v": 38,
               "b": "Benchmarks over vibes, so yes, but only when there are numbers."
@@ -99,7 +99,7 @@
       "body": "\n<p><strong>FaultBench-Industrial</strong> is a standardized fault-injection suite for evaluating self-healing strategies in multi-agent industrial control. The paper is submitted to IEEE Access (August 2026).</p>\n<h3>What I built</h3>\n<p>A benchmark that injects 5 fault types into a two-agent PPO control system:</p>\n<ul>\n  <li>sensor noise</li>\n  <li>actuator degradation</li>\n  <li>agent dropout</li>\n  <li>communication loss</li>\n  <li>Byzantine agents</li>\n</ul>\n<p>It then compares 4 recovery strategies, including a learned supervisor and an LLM replanner.</p>\n<h3>How it was evaluated</h3>\n<p>Across 8 seeds, with confidence intervals and effect sizes.</p>\n<h3>TL;DR</h3>\n<p>No single strategy dominates, and leaving severe faults uncorrected caused ~17&times; more safety violations than rule-based recovery.</p>\n<p>The image is a baseline run showing material inputs, sorting mode over time and agent rewards.</p>",
       "comments": [
         {
-          "a": "u/PranjalSapkota",
+          "a": "u/8ven0m8",
           "op": true,
           "v": 404,
           "b": "Setup details for anyone who wants to dig in: a two-agent PPO control system, 5 injected fault types, 4 recovery strategies, 8 seeds. Everything else is on the <a href=\"https://faultbench.pranjalsapkota.com.np/\" target=\"_blank\" rel=\"noopener noreferrer\">project page</a>.",
@@ -110,7 +110,7 @@
               "b": "~17&times; more safety violations is a big number. Compared to what?",
               "r": [
                 {
-                  "a": "u/PranjalSapkota",
+                  "a": "u/8ven0m8",
                   "op": true,
                   "v": 121,
                   "b": "Compared to rule-based recovery: leaving severe faults uncorrected caused ~17&times; more safety violations. The bigger finding is that no single strategy dominates."
@@ -125,7 +125,7 @@
           "b": "So the LLM replanner wins, right? LLMs fix everything.",
           "r": [
             {
-              "a": "u/PranjalSapkota",
+              "a": "u/8ven0m8",
               "op": true,
               "v": 88,
               "b": "No single strategy dominates. The LLM replanner is one of the 4 strategies, next to a learned supervisor and the others, and that's exactly why a benchmark was worth building."
@@ -143,7 +143,7 @@
           "b": "IEEE Access, nice. Good luck with the reviewers!",
           "r": [
             {
-              "a": "u/PranjalSapkota",
+              "a": "u/8ven0m8",
               "op": true,
               "v": 31,
               "b": "Thanks! It's submitted, so now we wait."
@@ -180,7 +180,7 @@
       "body": "\n<p><strong>FluxApply</strong> is an AI-powered web app that tailors resumes and cover letters to job descriptions in seconds. It's built with FastAPI, LangGraph, PostgreSQL and Next.js.</p>\n<h3>The part I care about</h3>\n<p>The focus is solely on the <strong>anti-fabrication mechanism</strong>. I designed an 8-node LLM pipeline with ID-based fact matching, so it rewrites only the relevant resume content instead of inventing things.</p>\n<h3>Production bits</h3>\n<ul>\n  <li>Google OAuth for sign-in</li>\n  <li>AWS S3 storage</li>\n  <li>Razorpay billing</li>\n  <li>Deployed on Railway</li>\n</ul>\n<p>It's a production-ready SaaS product, live at <a href=\"https://www.fluxapply.me\" target=\"_blank\" rel=\"noopener noreferrer\">fluxapply.me</a>. Ask me anything below.</p>",
       "comments": [
         {
-          "a": "u/PranjalSapkota",
+          "a": "u/8ven0m8",
           "op": true,
           "v": 268,
           "b": "Stack summary: <strong>Next.js</strong> frontend, <strong>FastAPI</strong> backend, <strong>LangGraph</strong> for the pipeline, <strong>PostgreSQL</strong> for data, <strong>Railway</strong> for deployment, <strong>AWS S3</strong> for storage, Google OAuth for login and Razorpay for billing.",
@@ -191,7 +191,7 @@
               "b": "How does ID-based fact matching actually stop it making things up?",
               "r": [
                 {
-                  "a": "u/PranjalSapkota",
+                  "a": "u/8ven0m8",
                   "op": true,
                   "v": 130,
                   "b": "The 8-node LLM pipeline works with ID-based fact matching: the resume content is matched by ID, and only the relevant content gets rewritten. That's the anti-fabrication mechanism, and it's the whole point of the project."
@@ -206,7 +206,7 @@
           "b": "An AI that refuses to hallucinate? Revolutionary. Did you raise a seed round?",
           "r": [
             {
-              "a": "u/PranjalSapkota",
+              "a": "u/8ven0m8",
               "op": true,
               "v": 70,
               "b": "No round, just a pipeline with 8 nodes and a strong opinion about facts."
@@ -247,7 +247,7 @@
       "body": "\n<p><strong>MCP ReAct Agent Chatbot</strong> is an open source project.</p>\n<h3>What it does</h3>\n<ul>\n  <li>A ReAct agent loop in LangGraph, with conditional tool-calling edges.</li>\n  <li>Tools over MCP: web search, filesystem, GitHub and Gmail.</li>\n  <li>Multi-turn conversation history persisted via an async SQLite checkpointer.</li>\n  <li>A Streamlit frontend with live streaming and tool-status indicators.</li>\n</ul>\n<p>The repo is linked below.</p>",
       "comments": [
         {
-          "a": "u/PranjalSapkota",
+          "a": "u/8ven0m8",
           "op": true,
           "v": 142,
           "b": "Stack: LangGraph for the agent loop, MCP for the tools, Streamlit for the UI, LangSmith for tracing and PostgreSQL. Conversation history is persisted with an async SQLite checkpointer. Code: <a href=\"https://github.com/8ven0m8/Agentic-MCP-Chatbot\" target=\"_blank\" rel=\"noopener noreferrer\">Agentic-MCP-Chatbot</a>.",
@@ -258,7 +258,7 @@
               "b": "The tool-status indicators are a nice touch. Watching an agent think is weirdly satisfying.",
               "r": [
                 {
-                  "a": "u/PranjalSapkota",
+                  "a": "u/8ven0m8",
                   "op": true,
                   "v": 40,
                   "b": "Agreed. The Streamlit frontend streams live and shows which tool is running."
@@ -310,7 +310,7 @@
       "body": "\n<p><strong>SmallLLM</strong> is a pathology language model, a personal project.</p>\n<h3>The model</h3>\n<p>A GPT-2 style decoder-only transformer in PyTorch, at 10.8M and 25M parameters, with self-attention, residual connections and layer norm written from scratch.</p>\n<h3>The data</h3>\n<p>I curated 52M characters from 13 pathology textbooks, cleaned the OCR artifacts and published the dataset on Hugging Face (59 public downloads).</p>\n<h3>Result</h3>\n<p>Validation loss of <strong>0.8794</strong> on the 25M model.</p>",
       "comments": [
         {
-          "a": "u/PranjalSapkota",
+          "a": "u/8ven0m8",
           "op": true,
           "v": 188,
           "b": "The numbers, in one place: 10.8M and 25M parameter models, 52M characters, 13 textbooks, validation loss 0.8794 on the 25M model. The dataset is on Hugging Face and the code is <a href=\"https://github.com/8ven0m8/SmallLLM-Pathology-Model\" target=\"_blank\" rel=\"noopener noreferrer\">on GitHub</a>.",
@@ -321,7 +321,7 @@
               "b": "From scratch, with a small parameter count. This is the way for those of us without a datacenter.",
               "r": [
                 {
-                  "a": "u/PranjalSapkota",
+                  "a": "u/8ven0m8",
                   "op": true,
                   "v": 61,
                   "b": "Small models are great for understanding every piece: attention, residuals and layer norm all written by hand."
@@ -368,7 +368,7 @@
       "body": "\n<p><strong>Comparative Evaluation of CNN and Vision Transformer Architectures for Waterborne Pathogen Detection from Plate Images</strong>. This is ongoing research, and the paper is in preparation.</p>\n<h3>The setup</h3>\n<ul>\n  <li><strong>Data:</strong> plate images of 4 waterborne pathogens: <em>E. coli</em>, <em>K. pneumoniae</em>, <em>P. aeruginosa</em> and <em>S. aureus</em>.</li>\n  <li><strong>CNN models:</strong> ResNet and EfficientNet.</li>\n  <li><strong>Vision Transformer models:</strong> Swin T and ConvNeXt.</li>\n</ul>\n<h3>The questions</h3>\n<p>How does each model perform, and how robust is it? I'm evaluating generalization across different datasets and conditions.</p>\n<h3>What's next</h3>\n<p>This will be turned into a usable product once the paper is published.</p>",
       "comments": [
         {
-          "a": "u/PranjalSapkota",
+          "a": "u/8ven0m8",
           "op": true,
           "v": 118,
           "b": "Status: in preparation, so no results to share yet. The repo is <a href=\"https://github.com/grishmghosh/Pathogen-intelligence-system\" target=\"_blank\" rel=\"noopener noreferrer\">Pathogen-intelligence-system</a>, and I'll update this post when there is something to report.",
@@ -379,7 +379,7 @@
               "b": "Which wins, CNN or ViT? Place your bets.",
               "r": [
                 {
-                  "a": "u/PranjalSapkota",
+                  "a": "u/8ven0m8",
                   "op": true,
                   "v": 45,
                   "b": "Benchmarks over vibes (rule 2), so no bets until the evaluation is done."
@@ -422,7 +422,7 @@
       "body": "\n<p><strong>Credit Card Fraud Detection</strong> is a personal project.</p>\n<h3>Approach</h3>\n<p>A stacked ensemble of Random Forest, XGBoost, LightGBM and Logistic Regression, trained on highly imbalanced data using class weighting and undersampling.</p>\n<h3>Result</h3>\n<p>After threshold tuning: <strong>F1 0.85</strong> (precision 0.92, recall 0.79).</p>\n<h3>Deployment</h3>\n<p>Served as a FastAPI endpoint on Render.</p>",
       "comments": [
         {
-          "a": "u/PranjalSapkota",
+          "a": "u/8ven0m8",
           "op": true,
           "v": 91,
           "b": "Final numbers after threshold tuning: F1 0.85, precision 0.92, recall 0.79. Stack: Random Forest, XGBoost, LightGBM and Logistic Regression, scikit-learn, FastAPI on Render. Code is <a href=\"https://github.com/8ven0m8/Credit-card-fraud-detection\" target=\"_blank\" rel=\"noopener noreferrer\">here</a>.",
@@ -433,7 +433,7 @@
               "b": "Class weighting plus undersampling plus threshold tuning. You took the imbalance seriously.",
               "r": [
                 {
-                  "a": "u/PranjalSapkota",
+                  "a": "u/8ven0m8",
                   "op": true,
                   "v": 29,
                   "b": "Highly imbalanced data will humble plain accuracy fast, so the threshold tuning mattered."
@@ -470,7 +470,7 @@
       "body": "\n<p><strong>B.Tech, Computer Science &amp; Engineering</strong> at VIT Vellore, 2023 to 2027.</p>\n<p>Coursework spanning compiler design, cryptography and reinforcement learning, alongside independent work on agentic systems and embedded hardware.</p>\n<p>What I've built outside class is in the other posts. Start with the <a href=\"post.html?id=independent-research\">independent research</a> post.</p>",
       "comments": [
         {
-          "a": "u/PranjalSapkota",
+          "a": "u/8ven0m8",
           "op": true,
           "v": 64,
           "b": "Coursework highlights: compiler design, cryptography and reinforcement learning. The agentic systems work and the embedded hardware work happened alongside it.",
@@ -508,7 +508,7 @@
       "body": "\n<p><strong>Independent Research</strong>, 2025 to now. Focus areas: agentic systems, deep learning systems and RL.</p>\n<p>Outside of coursework I've built LLM orchestration tools, deep learning systems, computer vision systems and reinforcement-learning simulations.</p>\n<h3>Where to see it</h3>\n<ul>\n  <li><a href=\"post.html?id=faultbench\">FaultBench-Industrial</a>: multi-agent RL fault tolerance</li>\n  <li><a href=\"post.html?id=pathogen-cnn-vs-vit\">CNNs vs Vision Transformers</a>: computer vision on pathogen plates</li>\n  <li><a href=\"post.html?id=mcp-react-chatbot\">MCP ReAct chatbot</a>: LLM orchestration</li>\n  <li><a href=\"post.html?id=smallllm\">SmallLLM</a>: a language model from scratch</li>\n</ul>",
       "comments": [
         {
-          "a": "u/PranjalSapkota",
+          "a": "u/8ven0m8",
           "op": true,
           "v": 77,
           "b": "The list in the post is the short version: LLM orchestration tools, deep learning systems, computer vision systems and reinforcement-learning simulations. Each one links to its own write-up.",
@@ -552,7 +552,7 @@
       "body": "\n<p>Certificate for the <strong>VIT SCOPE Workshop on Quantum Algorithms to Quantum AI Using PennyLane and Bloqade</strong>.</p>\n<p>The certificate is in the image above, and the PDF is linked below.</p>",
       "comments": [
         {
-          "a": "u/PranjalSapkota",
+          "a": "u/8ven0m8",
           "op": true,
           "v": 38,
           "b": "Tools covered in the workshop title: PennyLane and Bloqade. The certificate PDF is linked in the post.",
@@ -563,7 +563,7 @@
               "b": "Is this post upvoted and downvoted at the same time until observed?"
             },
             {
-              "a": "u/PranjalSapkota",
+              "a": "u/8ven0m8",
               "op": true,
               "v": 26,
               "b": "It collapses the moment you click an arrow."
@@ -595,7 +595,7 @@
       "body": "\n<p>My <strong>Stanford Code in Place</strong> certificate. You can verify it on the Code in Place site using the link below.</p>",
       "comments": [
         {
-          "a": "u/PranjalSapkota",
+          "a": "u/8ven0m8",
           "op": true,
           "v": 44,
           "b": "The verify link takes you to the official certificate page on codeinplace.stanford.edu, so you don't have to trust my screenshot.",
@@ -637,7 +637,7 @@
       "body": "\n<p>My certificate from the <strong>INNOVATION-X Hackathon</strong>. The verify link below opens the record.</p>",
       "comments": [
         {
-          "a": "u/PranjalSapkota",
+          "a": "u/8ven0m8",
           "op": true,
           "v": 36,
           "b": "Verify link is in the post. It opens the record on Google Drive.",
@@ -719,7 +719,7 @@
       "body": "\n<p>Every Kaggle Learn certificate in one place, plus my freeCodeCamp one. Each entry has its verify link.</p>\n<ol>\n  <li><a href=\"https://www.kaggle.com/learn/certification/pranjalsapkota/intermediate-machine-learning\" target=\"_blank\" rel=\"noopener noreferrer\">Intermediate Machine Learning</a></li>\n  <li><a href=\"https://www.kaggle.com/learn/certification/pranjalsapkota/machine-learning-explainability\" target=\"_blank\" rel=\"noopener noreferrer\">Machine Learning Explainability</a></li>\n  <li><a href=\"https://www.kaggle.com/learn/certification/pranjalsapkota/intro-to-game-ai-and-reinforcement-learning\" target=\"_blank\" rel=\"noopener noreferrer\">Intro to Game AI and Reinforcement Learning</a></li>\n  <li><a href=\"https://www.kaggle.com/learn/certification/pranjalsapkota/data-cleaning\" target=\"_blank\" rel=\"noopener noreferrer\">Data Cleaning</a></li>\n  <li><a href=\"https://www.kaggle.com/learn/certification/pranjalsapkota/pandas\" target=\"_blank\" rel=\"noopener noreferrer\">Pandas</a></li>\n  <li><a href=\"https://www.kaggle.com/learn/certification/pranjalsapkota/intro-to-machine-learning\" target=\"_blank\" rel=\"noopener noreferrer\">Intro to Machine Learning</a></li>\n</ol>\n<h3>freeCodeCamp</h3>\n<ul>\n  <li><a href=\"https://www.freecodecamp.org/certification/Venom8/responsive-web-design\" target=\"_blank\" rel=\"noopener noreferrer\">Responsive Web Design</a></li>\n</ul>\n<p>The gallery below shows each certificate.</p>",
       "comments": [
         {
-          "a": "u/PranjalSapkota",
+          "a": "u/8ven0m8",
           "op": true,
           "v": 29,
           "b": "Six Kaggle Learn certificates (Intermediate ML, ML Explainability, Intro to Game AI and RL, Data Cleaning, Pandas, Intro to ML) and one freeCodeCamp certificate (Responsive Web Design). The numbered list in the post links to each verify page.",
@@ -730,7 +730,7 @@
               "b": "Megathreads are the correct format for this. Mods, please sticky."
             },
             {
-              "a": "u/PranjalSapkota",
+              "a": "u/8ven0m8",
               "op": true,
               "v": 19,
               "b": "Only the welcome post gets a pin. Rules are rules."

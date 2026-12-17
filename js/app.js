@@ -1,8 +1,10 @@
-/* u/PranjalSapkota: shared shell. Top bar, left rail, sidebar, theme, votes, modals, toast. */
+/* r/PranjalSapkota: shared shell. Top bar, left rail, sidebar, theme, votes, modals, toast. */
 (function () {
   "use strict";
 
   var SB; // window.SIDEBAR, assigned in boot() once data/sidebar.json has loaded
+
+  var A = window.RPS_AUTH || { enabled: false, viewer: null, onChange: function () { }, boot: function () { } }; // js/auth.js
 
   /* ---------- helpers ---------- */
   function $(s, r) { return (r || document).querySelector(s); }
@@ -53,6 +55,9 @@
     back: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
     gallery: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/>',
     bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.3 1 2.1h5c0-.8.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     github: '<path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/>',
     linkedin: '<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/>'
   };
@@ -71,13 +76,36 @@
 
   function avatar(author, size) {
     size = size || 24;
-    if (author === "u/PranjalSapkota") {
+    if (author === "r/PranjalSapkota") {
+      return '<img class="avatar" src="images/photo.webp" alt="" width="' + size + '" height="' + size + '">';
+    }
+    if (author === "u/8ven0m8") {
       return '<img class="avatar" src="images/avatar.png" alt="" width="' + size + '" height="' + size + '">';
     }
     var h = 0, n = author.slice(2);
     for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 360;
     return '<span class="avatar av" style="width:' + size + "px;height:" + size + "px;background:hsl(" + h + ' 42% 36%)" aria-hidden="true">' + esc(n.charAt(0).toUpperCase()) + "</span>";
   }
+
+  /* A visitor's GitHub avatar (round). Falls back to the coloured initial if there is no https URL or it fails to load. */
+  function userAvatar(username, url, size) {
+    size = size || 32;
+    if (/^https:\/\//.test(url || "")) {
+      return '<img class="avatar gh" src="' + esc(url) + '" alt="" width="' + size + '" height="' + size + '" referrerpolicy="no-referrer" data-fallback="' + esc(username) + '">';
+    }
+    return avatar("u/" + username, size);
+  }
+  document.addEventListener("error", function (e) {
+    var img = e.target;
+    if (!img || img.tagName !== "IMG" || !img.hasAttribute("data-fallback")) return;
+    var size = img.getAttribute("width") || 32, tmp = document.createElement("div");
+    tmp.innerHTML = avatar("u/" + img.getAttribute("data-fallback"), Number(size));
+    var span = tmp.firstChild;
+    img.classList.forEach(function (c) { if (c !== "gh" && c !== "avatar") span.classList.add(c); }); // keep layout classes
+    img.replaceWith(span);
+  }, true);
+  /* Profile page of a visitor. GitHub Pages has no URL rewrites, so it is a query string. */
+  function userUrl(username) { return A.profileUrl ? A.profileUrl(username) : "u.html?name=" + encodeURIComponent(username); }
 
   /* ---------- state ---------- */
   var VOTES = LS.get("rps:votes", {});
@@ -171,7 +199,7 @@
     if (!e.target.closest("[data-join]")) return;
     LS.set("rps:joined", !joined());
     paintJoin();
-    toast(joined() ? "Welcome to u/PranjalSapkota" : "You left u/PranjalSapkota");
+    toast(joined() ? "Welcome to r/PranjalSapkota" : "You left r/PranjalSapkota");
   });
 
   /* ---------- top bar ---------- */
@@ -183,7 +211,7 @@
       '<span class="logo-word">reddit</span></a>' +
       '<form class="search" id="searchForm" role="search" autocomplete="off">' +
       '<span class="search-ico">' + ico("search", 20) + "</span>" +
-      '<input id="searchInput" type="search" name="q" placeholder="Search u/PranjalSapkota" aria-label="Search posts in u/PranjalSapkota" enterkeyhint="search">' +
+      '<input id="searchInput" type="search" name="q" placeholder="Search r/PranjalSapkota" aria-label="Search posts in r/PranjalSapkota" enterkeyhint="search">' +
       '<button type="button" class="search-clear" id="searchClear" aria-label="Clear search" hidden>' + ico("close", 16) + "</button></form>" +
       '<div class="top-actions">' +
       '<button type="button" class="icon-btn hide-xs" id="themeBtn"></button>' +
@@ -199,6 +227,7 @@
       "</div></div></div>";
 
     initMoreMenu();
+    $$("#moreMenu [data-signup]").forEach(function (b) { b.hidden = !!A.viewer || isDecapAdmin(); });
     var page = document.body.getAttribute("data-page");
     var input = $("#searchInput"), clear = $("#searchClear");
     function sync() { clear.hidden = !input.value; }
@@ -219,36 +248,95 @@
     setTheme(getTheme());
   }
 
-  /* ---------- auth buttons (logged-out header) ---------- */
-  /* Viewer accounts don't exist yet. To open sign-ups later, replace AUTH.signUp (e.g. navigate to a sign-up page). */
+  /* ---------- auth (header buttons / account menu, login modal) ---------- */
+  /* Visitor accounts are Supabase + GitHub (js/auth.js, config in js/supabase-config.js).
+     While that config is still a placeholder (A.enabled === false) nothing changes: Sign Up shows a toast
+     and Log In goes to the Decap CMS editor, exactly as before. */
   var AUTH = {
-    loginUrl: "admin/",                       // Decap CMS: "Login with GitHub"
+    loginUrl: "admin/",                       // Decap CMS: "Login with GitHub" (used while accounts are off)
     signUpMessage: "Sign-ups aren't open yet.",
     signUp: function () { toast(AUTH.signUpMessage); }
   };
   document.addEventListener("click", function (e) {
-    if (!e.target.closest("[data-signup]")) return;
+    var t = e.target.closest("[data-signup], [data-login]");
+    if (!t) return;
+    if (A.enabled) { e.preventDefault(); openModal("login"); return; }
+    if (t.hasAttribute("data-signup")) { e.preventDefault(); AUTH.signUp(); }
+    /* data-login without accounts: let the link go to /admin/ as before */
+  });
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest("[data-logout]")) return;
     e.preventDefault();
-    AUTH.signUp();
+    A.signOut().then(function () { toast("Logged out"); }, function () { toast("Couldn't log out. Please try again."); });
   });
 
   /* Display-only: Decap keeps the signed-in GitHub user under "decap-cms-user" after /admin/ login.
-     Only its presence is checked here (the token is never read for anything else). GitHub itself decides who may edit. */
-  function isAdmin() {
+     Only its presence is checked here (the token is never read for anything else). GitHub itself decides who may edit.
+     Kept as a fallback so the owner still sees the admin avatar after a Decap-only login. */
+  function isDecapAdmin() {
     try {
       var u = JSON.parse(localStorage.getItem("decap-cms-user"));
       return !!(u && (u.token || u.login));
     } catch (e) { return false; }
   }
-  function authHTML() {
-    if (isAdmin()) {
-      return '<div class="auth"><a class="auth-user" href="' + AUTH.loginUrl + '" title="u/PranjalSapkota (admin)" aria-label="u/PranjalSapkota (admin)">' +
-        avatar("u/PranjalSapkota", 32) + "</a></div>";
-    }
-    return '<div class="auth">' +
-      '<button type="button" class="btn grey hide-xs" data-signup>Sign Up</button>' +
-      '<a class="btn brand" href="' + AUTH.loginUrl + '">Log In</a></div>';
+  var ADMIN_LABEL = "u/8ven0m8 (admin)";
+  function menuItem(icon, label, href, attrs) {
+    return (href ? '<a class="nav-item" href="' + href + '"' : '<button type="button" class="nav-item"') + (attrs || "") + ">" + ico(icon, 20) + "<span>" + label + "</span>" + (href ? "</a>" : "</button>");
   }
+  function accountMenu(avatarHTML, label, head, items) {
+    return '<div class="auth" id="auth"><div class="auth-wrap">' +
+      '<button type="button" class="auth-user" id="authBtn" aria-haspopup="true" aria-expanded="false" aria-controls="authMenu" aria-label="Account menu, ' + esc(label) + '" title="' + esc(label) + '">' + avatarHTML + "</button>" +
+      '<div class="menu auth-menu" id="authMenu" hidden>' + (head ? '<p class="menu-head">' + head + "</p>" : "") + items + "</div></div></div>";
+  }
+  function authHTML() {
+    var v = A.viewer;
+    if (v) {
+      return accountMenu(v.isAdmin ? avatar("u/8ven0m8", 32) : userAvatar(v.username, v.avatar, 32),
+        v.isAdmin ? ADMIN_LABEL : "u/" + v.username,
+        "u/" + esc(v.username) + (v.isAdmin ? ' <span class="menu-tag">admin</span>' : ""),
+        menuItem("user", "My profile", userUrl(v.username)) +
+        (v.isAdmin ? menuItem("brief", "Admin", AUTH.loginUrl) : "") +
+        menuItem("logout", "Log out", "", " data-logout"));
+    }
+    if (isDecapAdmin()) {
+      if (!A.enabled) {
+        return '<div class="auth" id="auth"><a class="auth-user" href="' + AUTH.loginUrl + '" title="' + ADMIN_LABEL + '" aria-label="' + ADMIN_LABEL + '">' +
+          avatar("u/8ven0m8", 32) + "</a></div>";
+      }
+      return accountMenu(avatar("u/8ven0m8", 32), ADMIN_LABEL, "",
+        menuItem("brief", "Admin", AUTH.loginUrl) + menuItem("github", "Log in", "", " data-login"));
+    }
+    return '<div class="auth" id="auth">' +
+      '<button type="button" class="btn grey hide-xs" data-signup>Sign Up</button>' +
+      '<a class="btn brand" href="' + AUTH.loginUrl + '" data-login>Log In</a></div>';
+  }
+  /* Swap the header auth area when the viewer changes (SDK finished loading, logout, ...). */
+  function paintAuth() {
+    var cur = $("#auth");
+    if (!cur) return;
+    cur.outerHTML = authHTML();
+    var signedIn = !!A.viewer || isDecapAdmin();
+    $$("#moreMenu [data-signup]").forEach(function (b) { b.hidden = signedIn; });
+  }
+  A.onChange(paintAuth);
+
+  /* Account dropdown: same disclosure behaviour as the "..." menu. Handlers are on document so they survive repaints. */
+  function setAuthMenu(open) {
+    var b = $("#authBtn"), m = $("#authMenu");
+    if (!b || !m) return;
+    m.hidden = !open;
+    b.setAttribute("aria-expanded", String(open));
+  }
+  document.addEventListener("click", function (e) {
+    var m = $("#authMenu");
+    if (!m) return;
+    if (e.target.closest("#authBtn")) { setAuthMenu(m.hidden); return; }
+    if (!m.hidden && (!e.target.closest(".auth-wrap") || e.target.closest("#authMenu a, #authMenu button"))) setAuthMenu(false);
+  }, true);
+  document.addEventListener("keydown", function (e) {
+    var m = $("#authMenu");
+    if (e.key === "Escape" && m && !m.hidden) { setAuthMenu(false); $("#authBtn").focus(); }
+  });
 
   /* "..." overflow menu: simple disclosure (button + panel), closes on outside click / Escape / item click. */
   function initMoreMenu() {
@@ -289,7 +377,7 @@
       h += '<a class="nav-item" href="' + l.url + '" target="_blank" rel="noopener noreferrer">' + ico(l.icon, 20) + "<span>" + l.label + "</span></a>";
     });
     h += "</details>" +
-      '<p class="rail-foot">u/PranjalSapkota &middot; Kathmandu, Nepal<br>&copy; 2026 Pranjal Sapkota</p></div>';
+      '<p class="rail-foot">r/PranjalSapkota &middot; Kathmandu, Nepal<br>&copy; 2026 Pranjal Sapkota<br><a href="privacy.html">Privacy note</a></p></div>';
     $("#rail").innerHTML = h;
 
     $$("[data-fake]", $("#rail")).forEach(function (b) {
@@ -364,6 +452,7 @@
       '<div class="resume-row"><button type="button" class="btn secondary" data-open="resume">' + ico("file", 18) + "<span>View resume</span></button>" +
       '<a class="btn secondary" href="resume.pdf" download>' + ico("download", 18) + "<span>Download</span></a></div>";
     h += widget("Links &amp; resume", links);
+    h += '<p class="side-foot"><a href="privacy.html">Privacy note</a><span class="sep">&bull;</span><span>&copy; 2026 Pranjal Sapkota</span></p>';
     $("#sidebar").innerHTML = h;
 
     $("#sidebar").addEventListener("click", function (e) {
@@ -385,14 +474,21 @@
       '<p class="modal-sub">Collaborations, questions about agentic systems or anything in the posts: send it here and I will reply by email.</p>' +
       '<form id="contactForm">' +
       '<input type="hidden" name="access_key" id="web3AccessKey" value="' + SB.web3.accessKey + '">' +
-      '<input type="hidden" name="from_name" value="u/PranjalSapkota Mod Mail">' +
-      '<input type="hidden" name="subject" value="New message from u/PranjalSapkota">' +
+      '<input type="hidden" name="from_name" value="r/PranjalSapkota Mod Mail">' +
+      '<input type="hidden" name="subject" value="New message from r/PranjalSapkota">' +
       '<div class="field-row"><div class="field"><label for="contactName">Your name</label><input type="text" name="name" id="contactName" placeholder="Ada Lovelace" autocomplete="name" required></div>' +
       '<div class="field"><label for="contactEmail">Email</label><input type="email" name="email" id="contactEmail" placeholder="ada@example.com" autocomplete="email" required></div></div>' +
       '<div class="field"><label for="contactSubject">Subject</label><input type="text" name="custom_subject" id="contactSubject" placeholder="Collab idea, question, hello..."></div>' +
       '<div class="field"><label for="contactStory">Message</label><textarea name="message" id="contactStory" rows="5" placeholder="What would you like to say?" required></textarea></div>' +
       '<div class="modal-foot"><span id="formStatusMsg" role="status" aria-live="polite" class="form-status">Or email <a href="' + SB.links[SB.links.length - 1].url + '" target="_blank" rel="noopener noreferrer">' + SB.email + "</a></span>" +
       '<button type="submit" id="contactSubmitBtn" class="btn primary">Send message</button></div></form></div></dialog>' +
+
+      '<dialog id="loginModal" class="modal modal-sm" aria-labelledby="loginTitle"><div class="modal-box login-box">' +
+      '<header class="modal-head"><h2 id="loginTitle">Log in or sign up</h2><button type="button" class="icon-btn" data-close aria-label="Close">' + ico("close", 20) + "</button></header>" +
+      '<p class="modal-sub">One click with GitHub. Your account is created the first time you continue, so there is no separate sign-up form.</p>' +
+      '<button type="button" class="btn github block" id="githubLogin">' + ico("github", 20) + "<span>Continue with GitHub</span></button>" +
+      '<p class="form-status login-status" id="loginStatus" role="status" aria-live="polite"></p>' +
+      '<p class="modal-sub small">We only read your public GitHub profile and email. <a href="privacy.html">Privacy note</a></p></div></dialog>' +
 
       '<dialog id="resumeModal" class="modal modal-wide" aria-labelledby="resumeTitle"><div class="modal-box">' +
       '<header class="modal-head"><h2 id="resumeTitle">Resume</h2><div class="modal-tools">' +
@@ -420,15 +516,36 @@
       });
     });
     initContactForm();
+    initLogin();
+  }
+  function initLogin() {
+    var btn = $("#githubLogin"), status = $("#loginStatus");
+    function reset() { btn.disabled = false; $("span", btn).textContent = "Continue with GitHub"; status.textContent = ""; }
+    $("#loginModal")._reset = reset; // reopening (or coming back with the browser's Back button) starts clean
+    window.addEventListener("pageshow", function (e) { if (e.persisted) reset(); });
+    btn.addEventListener("click", function () {
+      var label = $("span", btn);
+      btn.disabled = true;
+      label.textContent = "Opening GitHub...";
+      status.textContent = "";
+      A.signIn().then(function () {
+        status.textContent = "Redirecting you to GitHub...";
+      }, function (err) {
+        btn.disabled = false;
+        label.textContent = "Continue with GitHub";
+        status.textContent = "Couldn't reach the login service" + (err && err.message ? " (" + err.message + ")" : "") + ". Please try again.";
+      });
+    });
   }
   function openModal(kind) {
-    var d = $(kind === "resume" ? "#resumeModal" : "#contactModal");
+    var d = $({ resume: "#resumeModal", login: "#loginModal" }[kind] || "#contactModal");
     if (!d || d.open) return;
     d._opener = document.activeElement;
     document.body.classList.add("modal-open");
     if (kind === "resume") $("#resumeFrame").setAttribute("src", "resume.pdf");
     d.showModal();
-    if (kind !== "resume") { var f = $("#contactName"); if (f) f.focus(); }
+    if (kind === "login") { d._reset(); $("#githubLogin").focus(); }
+    else if (kind !== "resume") { var f = $("#contactName"); if (f) f.focus(); }
   }
 
   function initContactForm() {
@@ -438,7 +555,7 @@
       var btn = $("#contactSubmitBtn"), status = $("#formStatusMsg");
       var subject = $("#contactSubject").value.trim();
       var fd = new FormData(form);
-      fd.set("subject", "[u/PranjalSapkota] " + (subject || "New message"));
+      fd.set("subject", "[r/PranjalSapkota] " + (subject || "New message"));
       btn.disabled = true;
       btn.textContent = "Sending...";
       status.textContent = "Sending your message to the mods...";
@@ -472,6 +589,8 @@
     renderSidebar();
     renderModals();
     paintJoin();
+    A.boot();
+    if (A.loginError) { toast("Login didn't complete: " + A.loginError); A.loginError = ""; }
     document.addEventListener("click", function (e) {
       if (e.target.closest("[data-about-toggle]")) {
         var on = document.body.classList.toggle("about-open");
@@ -481,7 +600,7 @@
   }
 
   window.RPS = {
-    $: $, $$: $$, esc: esc, fmt: fmt, ico: ico, avatar: avatar, stripTags: stripTags,
+    $: $, $$: $$, esc: esc, fmt: fmt, ico: ico, avatar: avatar, userAvatar: userAvatar, userUrl: userUrl, auth: A, stripTags: stripTags,
     voteHTML: voteHTML, toast: toast, paintJoin: paintJoin, setRailActive: setRailActive, openModal: openModal,
     boot: boot
   };

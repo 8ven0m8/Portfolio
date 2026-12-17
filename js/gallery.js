@@ -1,4 +1,4 @@
-/* u/PranjalSapkota: reusable Reddit-style image gallery.
+/* r/PranjalSapkota: reusable Reddit-style image gallery.
  *
  * Data:   post.gallery = [{ src, alt, caption?, link? }, ...]
  *         link is a URL string, or { url, label } (label defaults to "Verify record").

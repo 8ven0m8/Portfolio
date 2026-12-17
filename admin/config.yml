@@ -1,4 +1,4 @@
-# Decap CMS config for u/PranjalSapkota.   Editor: https://pranjalsapkota.com.np/admin/
+# Decap CMS config for r/PranjalSapkota.   Editor: https://pranjalsapkota.com.np/admin/
 #
 # Who may edit: only GitHub accounts with WRITE access to 8ven0m8/Portfolio can save here.
 # GitHub enforces that on every commit. There is no password or secret in this file.
@@ -82,7 +82,7 @@ collections:
                 summary: '{{fields.a}}: {{fields.b}}'
                 hint: 'Comment tree. Each comment can have Replies, up to 3 levels deep.'
                 fields:
-                  - {label: Author, name: a, widget: string, hint: 'e.g. u/PranjalSapkota'}
+                  - {label: Author, name: a, widget: string, hint: 'e.g. u/8ven0m8'}
                   - {label: Original poster (shows the OP badge), name: op, widget: boolean, required: false, default: false}
                   - {label: Score, name: v, widget: number, value_type: int}
                   - {label: Comment (HTML), name: b, widget: text}

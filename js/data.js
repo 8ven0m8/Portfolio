@@ -1,4 +1,4 @@
-/* u/PranjalSapkota: content loader.
+/* r/PranjalSapkota: content loader.
  * Posts and sidebar live in JSON so Decap CMS (/admin/) can edit them:
  *   data/posts.json    { posts: [...] }   field reference: admin/config.yml
  *   data/sidebar.json  About, rules, mods, tech stack, certifications, links

@@ -1,4 +1,4 @@
-/* u/PranjalSapkota: feed page. Sort tabs, flair chips, search filter, post cards. */
+/* r/PranjalSapkota: feed page. Sort tabs, flair chips, search filter, post cards. */
 window.RPS_DATA.then(function () {
   "use strict";
   var R = window.RPS, $ = R.$, esc = R.esc, ico = R.ico;
@@ -43,8 +43,8 @@ window.RPS_DATA.then(function () {
   function cardHTML(p) {
     var href = "post.html?id=" + encodeURIComponent(p.id);
     var h = '<article class="post-card' + (p.pinned ? " is-pinned" : "") + '">' +
-      '<div class="pc-head">' + R.avatar("u/PranjalSapkota", 24) +
-      '<a class="pc-sub" href="index.html">u/PranjalSapkota</a>' +
+      '<div class="pc-head">' + R.avatar("u/8ven0m8", 24) +
+      '<a class="pc-sub" href="index.html">u/8ven0m8</a>' +
       (p.dateLabel ? '<span class="sep">&bull;</span><span class="muted">' + esc(p.dateLabel) + "</span>" : "") +
       (p.pinned ? '<span class="pin-badge">' + ico("pin", 14) + "Pinned by moderators</span>" : "") +
       "</div>" +
@@ -101,7 +101,7 @@ window.RPS_DATA.then(function () {
     if (state.q) u.set("q", state.q);
     var qs = u.toString();
     history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
-    document.title = state.flair ? state.flair + " posts · u/PranjalSapkota" : "u/PranjalSapkota";
+    document.title = state.flair ? state.flair + " posts · r/PranjalSapkota" : "r/PranjalSapkota";
   }
 
   function setSearchBox(v) {
