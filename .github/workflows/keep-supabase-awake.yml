@@ -1,0 +1,49 @@
+# Keeps the free-tier Supabase project from pausing (it pauses after ~7 days without activity).
+# Makes one tiny read every 3 days. URL and anon key come from js/supabase-config.js, so nothing is
+# duplicated here. The anon key is public by design, so no repository secret is needed.
+name: Keep Supabase awake
+
+on:
+  schedule:
+    - cron: "17 3 */3 * *"   # 03:17 UTC, every 3rd day of the month (off-peak minute)
+  workflow_dispatch:          # Actions tab > Keep Supabase awake > Run workflow
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read Supabase settings from js/supabase-config.js
+        run: |
+          cfg=js/supabase-config.js
+          url=$(sed -n 's/.*SUPABASE_URL:[[:space:]]*"\([^"]*\)".*/\1/p' "$cfg" | head -n 1)
+          key=$(sed -n 's/.*SUPABASE_ANON_KEY:[[:space:]]*"\([^"]*\)".*/\1/p' "$cfg" | head -n 1)
+          if [ -z "$url" ] || [ -z "$key" ] \
+             || ! printf '%s' "$url" | grep -Eq '^https://[^[:space:]]+$' \
+             || printf '%s%s' "$url" "$key" | grep -Eiq 'YOUR[-_]'; then
+            echo "::error file=$cfg::Fill in js/supabase-config.js first (SUPABASE_URL and SUPABASE_ANON_KEY are missing or still placeholders). See SUPABASE_SETUP.txt."
+            exit 1
+          fi
+          echo "::add-mask::$key"
+          echo "SUPABASE_URL=${url%/}" >> "$GITHUB_ENV"
+          echo "SUPABASE_ANON_KEY=$key" >> "$GITHUB_ENV"
+          echo "Project: ${url%/}"
+
+      - name: Ping Supabase (one cheap read)
+        run: |
+          status=$(curl -sS -o /tmp/response.txt -w '%{http_code}' --max-time 30 \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+            "$SUPABASE_URL/rest/v1/profiles?select=id&limit=1")
+          echo "HTTP status: $status"
+          if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
+            echo "::error::Supabase answered HTTP $status. If the project is paused, restore it in the Supabase dashboard (see SUPABASE_SETUP.txt)."
+            head -c 500 /tmp/response.txt; echo
+            exit 1
+          fi
+          echo "Supabase is awake."
