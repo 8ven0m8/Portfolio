@@ -13,27 +13,27 @@
 .profile-avatar { width: 96px; height: 96px; margin-top: -48px; border: 4px solid var(--surface); background: var(--pill); }
 .profile-avatar.av { font-size: 36px; }
 .profile-id { flex: 1; min-width: 0; padding: 12px 0 4px; }
-.profile-id h1 { font-size: 24px; line-height: 1.25; font-weight: 700; letter-spacing: -0.2px; overflow-wrap: anywhere; }
+.profile-id h1 { font-size: var(--fs-h1-page); line-height: var(--lh-h1-page); font-weight: var(--fw-bold); overflow-wrap: anywhere; }
 .profile-id .menu-tag { vertical-align: middle; }
-.profile-name { color: var(--text-2); font-size: 14px; overflow-wrap: anywhere; }
+.profile-name { color: var(--text-2); font-size: var(--fs-14); line-height: var(--lh-14); overflow-wrap: anywhere; }
 .profile-actions { display: flex; gap: 8px; padding-bottom: 6px; }
-.profile-facts { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 8px 20px 0; color: var(--muted); font-size: 13px; }
+.profile-facts { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 8px 20px 0; color: var(--muted); font-size: var(--fs-12); line-height: var(--lh-12); }
 .profile-facts li { display: inline-flex; align-items: center; gap: 6px; }
 .profile-about { padding: 12px 20px 20px; }
 .profile-about:empty { display: none; }
-.profile-bio { margin-bottom: 6px; font-size: 15px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.profile-bio { margin-bottom: 6px; font-size: var(--fs-14); line-height: var(--lh-14); white-space: pre-wrap; overflow-wrap: anywhere; }
 .bio-form { display: grid; gap: 8px; }
-.bio-label { font-size: 12px; font-weight: 600; color: var(--muted); }
+.bio-label { font-size: var(--fs-12); line-height: var(--lh-12); font-weight: var(--fw-semibold); color: var(--muted); }
 .bio-form textarea {
   width: 100%; min-height: 84px; padding: 10px 12px; resize: vertical; border: 1px solid var(--border); border-radius: 12px;
-  background: var(--bg); color: var(--text); font: inherit; font-size: 14px;
+  background: var(--bg); color: var(--text); font: inherit; font-size: var(--fs-14); line-height: var(--lh-14);
 }
 .bio-form textarea:focus { outline: 0; border-color: var(--link); box-shadow: 0 0 0 1px var(--link); }
 .bio-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .bio-btns { display: flex; gap: 8px; margin-left: auto; }
 
 .profile-activity { margin-top: 16px; }
-.activity-title { padding: 0 4px 8px; font-size: 14px; font-weight: 600; border-bottom: 1px solid var(--border-faint); }
+.activity-title { padding: 0 4px 8px; font-size: var(--fs-14); line-height: var(--lh-14); font-weight: var(--fw-semibold); border-bottom: 1px solid var(--border-faint); }
 .profile-activity .empty { padding: 40px 16px; }
 
 /* loading skeleton */
@@ -46,13 +46,13 @@
 
 /* ---------- plain content page (privacy.html) ---------- */
 .doc { padding: 0 16px 32px; max-width: 720px; }
-.doc h1 { font-size: 26px; line-height: 1.3; font-weight: 700; margin-bottom: 4px; letter-spacing: -0.2px; }
-.doc h2 { font-size: 16px; margin: 28px 0 8px; }
-.doc p { margin-bottom: 12px; font-size: 15px; line-height: 1.65; }
+.doc h1 { font-size: var(--fs-24); line-height: var(--lh-24); font-weight: var(--fw-bold); margin-bottom: 4px; }
+.doc h2 { font-size: var(--fs-18); line-height: var(--lh-18); font-weight: var(--fw-semibold); margin: 28px 0 8px; }
+.doc p { margin-bottom: 12px; font-size: var(--fs-16); line-height: var(--lh-16-long); }
 .doc ul { padding-left: 22px; margin-bottom: 12px; list-style: disc; }
-.doc li { margin-bottom: 6px; font-size: 15px; line-height: 1.6; }
+.doc li { margin-bottom: 6px; font-size: var(--fs-16); line-height: var(--lh-16-long); }
 .doc li::marker { color: var(--muted); }
-.doc code { padding: 1px 6px; border-radius: 6px; background: var(--pill); font-size: 13px; }
+.doc code { padding: 1px 6px; border-radius: 6px; background: var(--pill); font-family: var(--font-mono); font-size: var(--fs-14); }
 .doc .link-btn { font-size: inherit; }
 
 @media (max-width: 899px) {
@@ -61,7 +61,6 @@
   .profile-head { padding: 0 12px; gap: 12px; }
   .profile-avatar, .profile-avatar.av { width: 72px !important; height: 72px !important; margin-top: -36px; } /* !important: the initial-letter fallback has inline px sizes */
   .profile-avatar.av { font-size: 28px; }
-  .profile-id h1 { font-size: 20px; }
   .profile-facts, .profile-about { padding-left: 12px; padding-right: 12px; }
   .profile-activity { padding: 0 12px; }
   .doc { padding: 0 12px 32px; }

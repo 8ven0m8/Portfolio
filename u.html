@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Profile · r/PranjalSapkota</title>
+  <title data-i18n="profile.titleGeneric">Profile · r/PranjalSapkota</title>
   <meta name="description" content="A visitor profile on r/PranjalSapkota, the portfolio of Pranjal Sapkota.">
   <meta property="og:title" content="r/PranjalSapkota">
   <meta name="theme-color" content="#0b1416">
@@ -18,21 +18,23 @@
     /* Same for the desktop left-rail state (collapsed strip), so the layout does not jump. */
     try { if (localStorage.getItem("rps:rail") === "collapsed") document.documentElement.setAttribute("data-rail", "collapsed"); } catch (e) { }
   </script>
+  <!-- display language (js/i18n.js): first, so <html lang> and the language font are set before first paint -->
+  <script src="js/i18n.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/reddit.css">
   <link rel="stylesheet" href="css/community.css">
   <link rel="stylesheet" href="css/account.css">
 </head>
 
 <body data-page="profile">
-  <a class="skip" href="#main">Skip to profile</a>
+  <a class="skip" href="#main" data-i18n="skip.profile">Skip to profile</a>
   <header class="topbar" id="topbar"></header>
   <div class="rail-overlay" id="railOverlay"></div>
 
   <div class="shell">
-    <nav class="rail" id="rail" aria-label="Primary"></nav>
+    <nav class="rail" id="rail" aria-label="Primary" data-i18n-attr="aria-label:nav.primary"></nav>
 
     <div class="page">
       <div class="container">
@@ -40,7 +42,7 @@
           <main id="main" class="profile-col" tabindex="-1" aria-live="polite">
             <noscript><p class="empty">This page needs JavaScript. <a href="index.html">Back to r/PranjalSapkota</a></p></noscript>
           </main>
-          <aside class="sidebar" id="sidebar" aria-label="About this community"></aside>
+          <aside class="sidebar" id="sidebar" aria-label="About this community" data-i18n-attr="aria-label:sidebar.label"></aside>
         </div>
       </div>
     </div>
@@ -54,6 +56,7 @@
   <script src="js/data.js"></script>
   <script src="js/votes.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/notifications.js"></script>
   <script src="js/comments.js"></script>
   <script src="js/profile.js"></script>
 </body>

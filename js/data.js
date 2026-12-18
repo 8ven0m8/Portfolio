@@ -2,6 +2,7 @@
  * Posts and sidebar live in JSON so Decap CMS (/admin/) can edit them:
  *   data/posts.json    { posts: [...] }   field reference: admin/config.yml
  *   data/sidebar.json  About, rules, mods, tech stack, certifications, links
+ *   data/subreddits.json  left-rail COMMUNITIES list (name + icon path); hand-edited, not in the CMS
  * window.RPS_DATA is a promise that resolves once window.POSTS, window.SIDEBAR
  * and window.FLAIRS are set. Page scripts wait on it before rendering.
  * FLAIRS stays here (not in the CMS) because each flair also needs a colour in css/reddit.css.
@@ -40,7 +41,18 @@
     }).catch(function () { return []; });
   }
 
-  window.RPS_DATA = Promise.all([load("data/posts.json"), load("data/sidebar.json"), loadAvatars()]).then(function (res) {
+  /* Left-rail COMMUNITIES list (data/subreddits.json). Only well-formed rows are kept; if the file can't load the section just shows "Manage Communities". */
+  function loadSubreddits() {
+    return load("data/subreddits.json").then(function (j) {
+      var l = Array.isArray(j) ? j : (j && j.subreddits) || [];
+      return l.filter(function (s) { return s && /^\w{1,21}$/.test(s.name || "") && /^[\w\/.-]+\.(png|webp|jpe?g)$/i.test(s.icon || ""); });
+    }).catch(function () { return []; });
+  }
+
+  /* The interface strings (js/i18n.js) load in parallel with the content, and every page script waits on both. */
+  var I18N_READY = (window.RPS_I18N && window.RPS_I18N.ready) || Promise.resolve();
+
+  window.RPS_DATA = Promise.all([load("data/posts.json"), load("data/sidebar.json"), loadAvatars(), loadSubreddits(), I18N_READY]).then(function (res) {
     window.POSTS = (res[0].posts || []).map(function (p) {
       /* Every post has an author ("u/name"). Fall back to the mod if the CMS entry has none, and add the "u/" if it was left off. */
       var a = String(p.author || "").trim().replace(/^u\//i, "");
@@ -49,14 +61,16 @@
     });
     window.SIDEBAR = res[1];
     window.AVATARS = res[2];
+    window.SUBREDDITS = res[3];
     window.AVATAR_MAP = buildAvatarMap(window.POSTS, res[2], String((window.RPS_AUTH && window.RPS_AUTH.adminLogin) || "8ven0m8").toLowerCase());
   });
 
   /* If the JSON can't load, say so instead of leaving a blank page. */
   window.RPS_DATA.catch(function () {
-    document.addEventListener("DOMContentLoaded", function () {
+    I18N_READY.then(function () {   // resolves after DOMContentLoaded and after the strings are in
       var m = document.getElementById("main");
-      if (m) m.innerHTML = '<div class="empty"><h1>Couldn\'t load the posts</h1><p>Check your connection and <a href="">reload the page</a>.</p></div>';
+      var I = window.RPS_I18N;
+      if (m) m.innerHTML = '<div class="empty"><h1>' + I.th("data.loadFailTitle") + "</h1><p>" + I.th("data.loadFailText", { linkHtml: '<a href="">' + I.th("data.reload") + "</a>" }) + "</p></div>";
     });
   });
 })();

@@ -2,8 +2,9 @@
 window.RPS_DATA.then(function () {
   "use strict";
   var R = window.RPS, $ = R.$, esc = R.esc, ico = R.ico;
+  var T = window.RPS_I18N.t, TH = window.RPS_I18N.th, NUM = window.RPS_I18N.num;
   var POSTS = window.POSTS, FLAIRS = window.FLAIRS;
-  var SORTS = [["hot", "Hot", "flame"], ["new", "New", "sparkle"], ["top", "Top", "top"]];
+  var SORTS = [["hot", "sort.hot", "flame"], ["new", "sort.new", "sparkle"], ["top", "sort.top", "top"]];
 
   R.boot();
 
@@ -45,11 +46,11 @@ window.RPS_DATA.then(function () {
     var h = '<article class="post-card' + (p.pinned ? " is-pinned" : "") + '">' +
       '<div class="pc-head">' + R.avatar(p.author, 24) +
       R.authorHTML(p.author, "pc-user") +
-      (p.dateLabel ? '<span class="sep">&bull;</span><span class="muted">' + esc(p.dateLabel) + "</span>" : "") +
-      (p.pinned ? '<span class="pin-badge">' + ico("pin", 14) + "Pinned by moderators</span>" : "") +
+      (p.dateLabel ? '<span class="sep">&bull;</span><span class="muted">' + esc(R.dateLabel(p.dateLabel)) + "</span>" : "") +
+      (p.pinned ? '<span class="pin-badge">' + ico("pin", 14) + TH("post.pinned") + "</span>" : "") +
       "</div>" +
       '<h2 class="pc-title"><a class="stretched" href="' + href + '">' + esc(p.title) + "</a></h2>" +
-      '<button type="button" class="flair" data-f="' + p.flair + '" data-flair-filter="' + p.flair + '" aria-label="Show only ' + p.flair + ' posts">' + esc(p.flair) + "</button>";
+      '<button type="button" class="flair" data-f="' + p.flair + '" data-flair-filter="' + p.flair + '" aria-label="' + esc(T("feed.onlyFlair", { flair: R.flairLabel(p.flair) })) + '">' + esc(R.flairLabel(p.flair)) + "</button>";
     if (p.gallery && p.gallery.length) {
       h += '<div class="media-gal">' + R.gallery.html(p.gallery, { href: href }) + "</div>";
     } else if (p.image) {
@@ -60,17 +61,17 @@ window.RPS_DATA.then(function () {
     }
     var cc = commentTotal(p);
     h += '<div class="pc-actions">' + R.voteHTML("p:" + p.id, p.votes) +
-      '<a class="pill" href="' + href + '#comments" aria-label="' + cc + ' comments">' + ico("comment", 18) + '<span data-cc="' + esc(p.id) + '">' + cc + "</span></a>" +
-      '<button type="button" class="pill" data-share="' + p.id + '" aria-label="Share: copy link">' + ico("share", 18) + "<span>Share</span></button></div></article>";
+      '<a class="pill" href="' + href + '#comments" aria-label="' + esc(T("comments.count", { count: cc })) + '">' + ico("comment", 18) + '<span data-cc="' + esc(p.id) + '">' + NUM(cc) + "</span></a>" +
+      '<button type="button" class="pill" data-share="' + p.id + '" aria-label="' + TH("share.aria") + '">' + ico("share", 18) + "<span>" + TH("share.label") + "</span></button></div></article>";
     return "<li>" + h + "</li>";
   }
 
   function renderControls() {
     $("#sorts").innerHTML = SORTS.map(function (s) {
-      return '<button type="button" class="sort-btn" data-sort="' + s[0] + '" aria-pressed="' + (state.sort === s[0]) + '">' + ico(s[2], 18) + "<span>" + s[1] + "</span></button>";
+      return '<button type="button" class="sort-btn" data-sort="' + s[0] + '" aria-pressed="' + (state.sort === s[0]) + '">' + ico(s[2], 18) + "<span>" + TH(s[1]) + "</span></button>";
     }).join("");
     $("#chips").innerHTML = FLAIRS.map(function (f) {
-      return '<button type="button" class="chip" data-f="' + f + '" data-chip="' + f + '" aria-pressed="' + (state.flair === f) + '"><span class="flair-dot" data-f="' + f + '"></span>' + f + "</button>";
+      return '<button type="button" class="chip" data-f="' + f + '" data-chip="' + f + '" aria-pressed="' + (state.flair === f) + '"><span class="flair-dot" data-f="' + f + '"></span>' + esc(R.flairLabel(f)) + "</button>";
     }).join("");
   }
 
@@ -81,18 +82,17 @@ window.RPS_DATA.then(function () {
     renderControls();
     R.setRailActive(state.flair);
 
-    var note = $("#resultNote"), parts = [];
-    if (state.q) parts.push("\u201C" + esc(state.q) + "\u201D");
-    if (state.flair) parts.push("flair " + esc(state.flair));
-    if (parts.length && list.length) {
-      note.innerHTML = '<span>Showing ' + list.length + (list.length === 1 ? " post" : " posts") + " for " + parts.join(" in ") + '</span><button type="button" class="link-btn" data-clear>Clear filters</button>';
+    var note = $("#resultNote"), qs0 = state.q ? T("feed.quoted", { q: state.q }) : "", fl = state.flair ? R.flairLabel(state.flair) : "";
+    if ((state.q || state.flair) && list.length) {
+      var target = state.q && state.flair ? T("feed.target.both", { q: qs0, flair: fl }) : state.q ? qs0 : T("feed.target.flair", { flair: fl });
+      note.innerHTML = "<span>" + esc(T("feed.showing", { count: list.length, target: target })) + '</span><button type="button" class="link-btn" data-clear>' + TH("feed.clear") + "</button>";
       note.hidden = false;
     } else { note.hidden = true; note.textContent = ""; }
 
     var empty = $("#empty");
     empty.hidden = list.length > 0;
     if (!list.length) {
-      empty.innerHTML = '<div class="empty-ico">' + ico("search", 40) + '</div><h2>No posts match' + (state.q ? " \u201C" + esc(state.q) + "\u201D" : "") + '</h2><p>Try a different search, or clear the filters.</p><button type="button" class="btn primary" data-clear>Clear filters</button>';
+      empty.innerHTML = '<div class="empty-ico">' + ico("search", 40) + "</div><h2>" + esc(state.q ? T("feed.noneFor", { q: T("feed.quoted", { q: state.q }) }) : T("feed.none")) + "</h2><p>" + TH("feed.noneHint") + '</p><button type="button" class="btn primary" data-clear>' + TH("feed.clear") + "</button>";
     }
 
     var u = new URLSearchParams();
@@ -101,7 +101,7 @@ window.RPS_DATA.then(function () {
     if (state.q) u.set("q", state.q);
     var qs = u.toString();
     history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
-    document.title = state.flair ? state.flair + " posts · PranjalSapkota" : "PranjalSapkota";
+    document.title = state.flair ? T("feed.titleFlair", { flair: fl }) : T("feed.title");
   }
 
   function setSearchBox(v) {
@@ -123,7 +123,7 @@ window.RPS_DATA.then(function () {
     var n = e.target.closest("#rail [data-nav]");
     if (n) {
       e.preventDefault();
-      state.flair = n.getAttribute("data-flair") || "";
+      state.flair = "";
       state.q = ""; setSearchBox("");
       render();
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -144,8 +144,8 @@ window.RPS_DATA.then(function () {
       var el = document.querySelector('[data-cc="' + p.id + '"]');
       if (!el) return;
       var n = commentTotal(p);
-      el.textContent = n;
-      el.parentNode.setAttribute("aria-label", n + " comments");
+      el.textContent = NUM(n);
+      el.parentNode.setAttribute("aria-label", T("comments.count", { count: n }));
     });
   }
   function loadStats() {

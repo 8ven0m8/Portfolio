@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Privacy note · r/PranjalSapkota</title>
+  <title data-i18n="privacy.title">Privacy note · r/PranjalSapkota</title>
   <meta name="description" content="What r/PranjalSapkota stores when you log in with GitHub, why, and how to have it deleted.">
   <meta property="og:title" content="Privacy note · r/PranjalSapkota">
   <meta name="theme-color" content="#0b1416">
@@ -18,60 +18,64 @@
     /* Same for the desktop left-rail state (collapsed strip), so the layout does not jump. */
     try { if (localStorage.getItem("rps:rail") === "collapsed") document.documentElement.setAttribute("data-rail", "collapsed"); } catch (e) { }
   </script>
+  <!-- display language (js/i18n.js): first, so <html lang> and the language font are set before first paint -->
+  <script src="js/i18n.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/reddit.css">
   <link rel="stylesheet" href="css/account.css">
 </head>
 
 <body data-page="privacy">
-  <a class="skip" href="#main">Skip to the privacy note</a>
+  <a class="skip" href="#main" data-i18n="skip.privacy">Skip to the privacy note</a>
   <header class="topbar" id="topbar"></header>
   <div class="rail-overlay" id="railOverlay"></div>
 
   <div class="shell">
-    <nav class="rail" id="rail" aria-label="Primary"></nav>
+    <nav class="rail" id="rail" aria-label="Primary" data-i18n-attr="aria-label:nav.primary"></nav>
 
     <div class="page">
       <div class="container">
         <div class="columns">
           <main id="main" class="doc-col" tabindex="-1">
-            <nav class="crumbs" aria-label="Breadcrumb">
-              <a class="icon-btn" href="index.html" aria-label="Back to r/PranjalSapkota"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+            <nav class="crumbs" aria-label="Breadcrumb" data-i18n-attr="aria-label:profile.breadcrumb">
+              <a class="icon-btn" href="index.html" aria-label="Back to r/PranjalSapkota" data-i18n-attr="aria-label:nav.backToSub"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
               <a class="pc-sub" href="index.html">r/PranjalSapkota</a>
-              <button type="button" class="btn secondary only-narrow" data-about-toggle aria-expanded="false" aria-controls="sidebar">About</button>
+              <button type="button" class="btn secondary only-narrow" data-about-toggle aria-expanded="false" aria-controls="sidebar" data-i18n="profile.about">About</button>
             </nav>
 
+            <!-- The text of this note lives in data/i18n/<lang>.json (privacy.*), so it follows the display language. The English below is the no-JavaScript fallback. -->
             <article class="doc">
-              <h1>Privacy note</h1>
-              <p class="muted">Short and plain. Last updated December 2026 (comments and votes added).</p>
+              <h1 data-i18n="privacy.h1">Privacy note</h1>
+              <p class="muted" data-i18n="privacy.updated">Short and plain. Last updated December 2026 (notifications added).</p>
 
-              <p>You never need an account to read this site. An account is only for logging in with GitHub, having a profile page, commenting and voting.</p>
+              <p data-i18n="privacy.intro">You never need an account to read this site. An account is only for logging in with GitHub, having a profile page, commenting and voting.</p>
 
-              <h2>What is stored when you log in</h2>
+              <h2 data-i18n="privacy.hStored">What is stored when you log in</h2>
               <ul>
-                <li><strong>From your GitHub profile:</strong> your GitHub username, display name and avatar URL.</li>
-                <li><strong>Your email address</strong> as GitHub gives it to us. It stays in the login system and is never shown on your public profile.</li>
-                <li><strong>Your join date</strong> and the optional bio you choose to write.</li>
-                <li><strong>Your comments and votes:</strong> the text and time of every comment or reply you post (and any edit), and every up or down vote you cast. Comments are public and show your username and avatar. Your individual votes are not shown to anyone; only the totals are. If a comment is deleted (by you or a moderator) its text is replaced by "[deleted]". Moderators can also remove a comment or stop an account from commenting and voting.</li>
+                <li data-i18n-html="privacy.liGithub"><strong>From your GitHub profile:</strong> your GitHub username, display name and avatar URL.</li>
+                <li data-i18n-html="privacy.liEmail"><strong>Your email address</strong> as GitHub gives it to us. It stays in the login system and is never shown on your public profile.</li>
+                <li data-i18n-html="privacy.liJoin"><strong>Your join date</strong> and the optional bio you choose to write.</li>
+                <li data-i18n-html="privacy.liComments"><strong>Your comments and votes:</strong> the text and time of every comment or reply you post (and any edit), and every up or down vote you cast. Comments are public and show your username and avatar. Your individual votes are not shown to anyone; only the totals are. If a comment is deleted (by you or a moderator) its text is replaced by "[deleted]". Moderators can also remove a comment or stop an account from commenting and voting.</li>
+                <li data-i18n-html="privacy.liNotifs"><strong>Your notifications:</strong> when someone replies to your comment, a small notification (who replied, on which comment, when, and whether you have read it) is stored for you and is visible only to you. The moderators receive the same kind of notification for new comments, new sign-ups and attempts by a banned account to comment or vote. Notifications are deleted with your account. Which new posts you have already seen is remembered only in your own browser, not on any server.</li>
               </ul>
-              <p>We ask GitHub for the <code>read:user</code> and <code>user:email</code> permissions only. That is read-only access to your public profile and email. We cannot see your repositories, code or private data, and we cannot act on your behalf.</p>
+              <p data-i18n-html="privacy.perm">We ask GitHub for the <code>read:user</code> and <code>user:email</code> permissions only. That is read-only access to your public profile and email. We cannot see your repositories, code or private data, and we cannot act on your behalf.</p>
 
-              <h2>What is public</h2>
-              <p>Your username, display name, avatar, bio and join date are shown on your profile page, and anyone can open it. Your email is not.</p>
+              <h2 data-i18n="privacy.hPublic">What is public</h2>
+              <p data-i18n="privacy.public">Your username, display name, avatar, bio and join date are shown on your profile page, and anyone can open it. Your email is not.</p>
 
-              <h2>Why</h2>
-              <p>To let you log in without another password, to show your profile, and to attach comments and votes to the right person, count karma and keep spam out (an account can post a few comments a minute). Nothing is sold, shared for advertising or used to track you around the web.</p>
+              <h2 data-i18n="privacy.hWhy">Why</h2>
+              <p data-i18n="privacy.why">To let you log in without another password, to show your profile, and to attach comments and votes to the right person, count karma and keep spam out (an account can post a few comments a minute). Nothing is sold, shared for advertising or used to track you around the web.</p>
 
-              <h2>Where it lives</h2>
-              <p>Accounts and profiles are stored with <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">Supabase</a>, a hosted database service. Logging in goes through <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub</a>, which handles your password. Your browser keeps a login session and a few display settings (theme, "joined") in its local storage on your own device.</p>
+              <h2 data-i18n="privacy.hWhere">Where it lives</h2>
+              <p data-i18n-html="privacy.where">Accounts and profiles are stored with <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">Supabase</a>, a hosted database service. Logging in goes through <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub</a>, which handles your password. Your browser keeps a login session and a few display settings (theme, "joined") in its local storage on your own device.</p>
 
-              <h2>Delete your data</h2>
-              <p>Email <a data-email href="mailto:">the mods</a> or use <button type="button" class="link-btn" data-open="contact">Message the mods</button>, from the address on your GitHub account or with your GitHub username. Your account and profile, and your comments and votes, will be deleted (this also removes replies other people wrote under your comments; ask the mods to remove just the comment instead if you prefer). You can also log out at any time, and remove this site's access under GitHub &rarr; Settings &rarr; Applications.</p>
+              <h2 data-i18n="privacy.hDelete">Delete your data</h2>
+              <p data-i18n-html="privacy.delete">Email <a data-email href="mailto:">the mods</a> or use <button type="button" class="link-btn" data-open="contact">Message the mods</button>, from the address on your GitHub account or with your GitHub username. Your account and profile, and your comments and votes, will be deleted (this also removes replies other people wrote under your comments; ask the mods to remove just the comment instead if you prefer). You can also log out at any time, and remove this site's access under GitHub &rarr; Settings &rarr; Applications.</p>
             </article>
           </main>
-          <aside class="sidebar" id="sidebar" aria-label="About this community"></aside>
+          <aside class="sidebar" id="sidebar" aria-label="About this community" data-i18n-attr="aria-label:sidebar.label"></aside>
         </div>
       </div>
     </div>
@@ -84,6 +88,7 @@
   <script src="js/auth.js"></script>
   <script src="js/data.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/notifications.js"></script>
   <script src="js/static-page.js"></script>
 </body>
 

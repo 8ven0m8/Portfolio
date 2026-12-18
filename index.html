@@ -19,38 +19,40 @@
     /* Same for the desktop left-rail state (collapsed strip), so the layout does not jump. */
     try { if (localStorage.getItem("rps:rail") === "collapsed") document.documentElement.setAttribute("data-rail", "collapsed"); } catch (e) { }
   </script>
+  <!-- display language (js/i18n.js): first, so <html lang> and the language font are set before first paint -->
+  <script src="js/i18n.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/reddit.css">
   <link rel="stylesheet" href="css/community.css">
 </head>
 
 <body data-page="feed">
-  <a class="skip" href="#main">Skip to posts</a>
+  <a class="skip" href="#main" data-i18n="skip.posts">Skip to posts</a>
   <header class="topbar" id="topbar"></header>
   <div class="rail-overlay" id="railOverlay"></div>
 
   <div class="shell">
-    <nav class="rail" id="rail" aria-label="Primary"></nav>
+    <nav class="rail" id="rail" aria-label="Primary" data-i18n-attr="aria-label:nav.primary"></nav>
 
     <div class="page">
       <div class="container">
 
         <!-- Community header: banner + round icon + name + Join -->
-        <section class="community" aria-label="Community header">
+        <section class="community" aria-label="Community header" data-i18n-attr="aria-label:community.header">
           <!--
             BANNER: images/banner.webp (print("Pranjal") on charcoal, 1248x316).
             Styled by .banner in css/reddit.css: background-size: contain, centred, on a charcoal
             background-color matched to the image so the text is never cropped and edges blend.
           -->
-          <div class="banner" role="img" aria-label="Banner: print(&quot;Pranjal&quot;)"></div>
+          <div class="banner" role="img" aria-label="Banner: print(&quot;Pranjal&quot;)" data-i18n-attr="aria-label:community.banner"></div>
           <div class="community-bar">
-            <img class="community-icon" src="images/photo.webp" alt="Portrait of Pranjal Sapkota" width="80" height="80">
+            <img class="community-icon" src="images/photo.webp" alt="Portrait of Pranjal Sapkota" data-i18n-attr="alt:community.iconAlt" width="80" height="80">
             <h1 class="community-name">r/PranjalSapkota</h1>
             <div class="community-actions">
-              <button type="button" class="btn secondary only-narrow" data-about-toggle aria-expanded="false" aria-controls="sidebar">About</button>
-              <button type="button" class="btn secondary" data-open="contact">Message the mods</button>
+              <button type="button" class="btn secondary only-narrow" data-about-toggle aria-expanded="false" aria-controls="sidebar" data-i18n="profile.about">About</button>
+              <button type="button" class="btn secondary" data-open="contact" aria-label="Message the mods" title="Message the mods" data-i18n-attr="aria-label:mods.message;title:mods.message"><span class="lbl-full" data-i18n="mods.message">Message the mods</span><span class="lbl-short" data-i18n="mods.messageShort">Message mods</span></button>
               <button type="button" class="btn primary" data-join aria-pressed="false">Join</button>
             </div>
           </div>
@@ -59,15 +61,15 @@
         <div class="columns">
           <main id="main" class="feed-col" tabindex="-1">
             <div class="sortbar">
-              <div class="sorts" id="sorts" role="group" aria-label="Sort posts"></div>
+              <div class="sorts" id="sorts" role="group" aria-label="Sort posts" data-i18n-attr="aria-label:feed.sortLabel"></div>
             </div>
-            <div class="chips" id="chips" role="group" aria-label="Filter by flair"></div>
+            <div class="chips" id="chips" role="group" aria-label="Filter by flair" data-i18n-attr="aria-label:feed.filterLabel"></div>
             <div class="result-note" id="resultNote" aria-live="polite" hidden></div>
-            <ul class="feed" id="feed" aria-label="Posts"></ul>
+            <ul class="feed" id="feed" aria-label="Posts" data-i18n-attr="aria-label:feed.listLabel"></ul>
             <div class="empty" id="empty" hidden></div>
             <noscript><p class="empty">r/PranjalSapkota needs JavaScript to show its posts. The resume is at <a href="resume.pdf">resume.pdf</a>.</p></noscript>
           </main>
-          <aside class="sidebar" id="sidebar" aria-label="About this community"></aside>
+          <aside class="sidebar" id="sidebar" aria-label="About this community" data-i18n-attr="aria-label:sidebar.label"></aside>
         </div>
       </div>
     </div>
@@ -81,6 +83,7 @@
   <script src="js/data.js"></script>
   <script src="js/votes.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/notifications.js"></script>
   <script src="js/gallery.js"></script>
   <script src="js/feed.js"></script>
 </body>

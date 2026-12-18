@@ -1,0 +1,85 @@
+{
+  "_note": "Left-rail COMMUNITIES list. name = exact subreddit display name, icon = image path (64x64 PNG). Keep alphabetical, case-insensitive. images/subreddits/_default.png is the fallback (orange circle, white r/).",
+  "subreddits": [
+    {
+      "name": "archlinux",
+      "icon": "images/subreddits/archlinux.png"
+    },
+    {
+      "name": "C_Programming",
+      "icon": "images/subreddits/_default.png"
+    },
+    {
+      "name": "compsci",
+      "icon": "images/subreddits/compsci.png"
+    },
+    {
+      "name": "ComputerEngineering",
+      "icon": "images/subreddits/ComputerEngineering.png"
+    },
+    {
+      "name": "computerscience",
+      "icon": "images/subreddits/computerscience.png"
+    },
+    {
+      "name": "cpp",
+      "icon": "images/subreddits/cpp.png"
+    },
+    {
+      "name": "cscareerquestions",
+      "icon": "images/subreddits/cscareerquestions.png"
+    },
+    {
+      "name": "golang",
+      "icon": "images/subreddits/golang.png"
+    },
+    {
+      "name": "java",
+      "icon": "images/subreddits/java.png"
+    },
+    {
+      "name": "javascript",
+      "icon": "images/subreddits/javascript.png"
+    },
+    {
+      "name": "learnprogramming",
+      "icon": "images/subreddits/_default.png"
+    },
+    {
+      "name": "linux",
+      "icon": "images/subreddits/linux.png"
+    },
+    {
+      "name": "LocalLLaMA",
+      "icon": "images/subreddits/LocalLLaMA.png"
+    },
+    {
+      "name": "MachineLearning",
+      "icon": "images/subreddits/MachineLearning.png"
+    },
+    {
+      "name": "ProgrammerHumor",
+      "icon": "images/subreddits/ProgrammerHumor.png"
+    },
+    {
+      "name": "programming",
+      "icon": "images/subreddits/programming.png"
+    },
+    {
+      "name": "Python",
+      "icon": "images/subreddits/Python.png"
+    },
+    {
+      "name": "rust",
+      "icon": "images/subreddits/rust.png"
+    },
+    {
+      "name": "typescript",
+      "icon": "images/subreddits/typescript.png"
+    },
+    {
+      "name": "webdev",
+      "icon": "images/subreddits/webdev.png"
+    }
+  ]
+}

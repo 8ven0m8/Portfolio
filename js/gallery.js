@@ -11,6 +11,7 @@
 (function () {
   "use strict";
   var R = window.RPS, esc = R.esc, ico = R.ico;
+  var I = window.RPS_I18N, T = I.t, TH = I.th;
 
   var uid = 0;
   var registry = {};
@@ -18,8 +19,8 @@
   function linkOf(it) {
     if (!it.link) return null;
     return typeof it.link === "string"
-      ? { url: it.link, label: "Verify record" }
-      : { url: it.link.url, label: it.link.label || "Verify record" };
+      ? { url: it.link, label: T("gallery.verify") }
+      : { url: it.link.url, label: it.link.label || T("gallery.verify") };
   }
 
   function html(items, opts) {
@@ -30,15 +31,15 @@
       var img = i === 0
         ? '<img src="' + esc(it.src) + '" alt="' + esc(it.alt || "") + '" draggable="false" decoding="async"' + (opts.eager ? "" : ' loading="lazy"') + ">"
         : '<img data-src="' + esc(it.src) + '" alt="' + esc(it.alt || "") + '" draggable="false" decoding="async">';
-      return '<li class="gal-slide" role="group" aria-roledescription="slide" aria-label="' + (i + 1) + " of " + n + '"' + (i ? ' inert aria-hidden="true"' : "") + ">" + img + "</li>";
+      return '<li class="gal-slide" role="group" aria-roledescription="' + TH("gallery.slide") + '" aria-label="' + TH("gallery.slideOf", { i: i + 1, n: n }) + '"' + (i ? ' inert aria-hidden="true"' : "") + ">" + img + "</li>";
     }).join("");
     var dots = items.map(function () { return "<i></i>"; }).join("");
-    return '<div class="gal' + (opts.href ? " gal--link" : "") + '" id="' + id + '" tabindex="0" role="group" aria-roledescription="carousel" aria-label="Image gallery, ' + n + ' images. Use the left and right arrow keys to browse."' +
+    return '<div class="gal' + (opts.href ? " gal--link" : "") + '" id="' + id + '" tabindex="0" role="group" aria-roledescription="' + TH("gallery.carousel") + '" aria-label="' + TH("gallery.label", { count: n }) + '"' +
       (opts.href ? ' data-href="' + esc(opts.href) + '"' : "") + ">" +
       '<div class="gal-frame">' +
       '<ul class="gal-track">' + slides + "</ul>" +
-      '<button type="button" class="gal-nav gal-prev" aria-label="Previous image" tabindex="-1">' + ico("chevron", 22) + "</button>" +
-      '<button type="button" class="gal-nav gal-next" aria-label="Next image" tabindex="-1">' + ico("chevron", 22) + "</button>" +
+      '<button type="button" class="gal-nav gal-prev" aria-label="' + TH("gallery.prev") + '" tabindex="-1">' + ico("chevron", 22) + "</button>" +
+      '<button type="button" class="gal-nav gal-next" aria-label="' + TH("gallery.next") + '" tabindex="-1">' + ico("chevron", 22) + "</button>" +
       '<span class="gal-count" aria-hidden="true"></span>' +
       '<div class="gal-dots" aria-hidden="true">' + dots + "</div>" +
       "</div>" +
@@ -83,7 +84,7 @@
         else { s.setAttribute("inert", ""); s.setAttribute("aria-hidden", "true"); }
       });
       dots.forEach(function (d, i) { d.className = i === cur ? "on" : ""; });
-      count.textContent = (cur + 1) + "/" + n;
+      count.textContent = I.num(cur + 1) + "/" + I.num(n);
       prev.hidden = cur === 0;
       next.hidden = cur === n - 1;
       /* the arrow that had focus just disappeared: keep keyboard control on the gallery */
@@ -91,7 +92,7 @@
       navHadFocus = false;
       setCaption(cur);
       warm();
-      if (announce) live.textContent = "Image " + (cur + 1) + " of " + n + (data[cur] && data[cur].caption ? ": " + data[cur].caption : "");
+      if (announce) live.textContent = T("gallery.live", { i: cur + 1, n: n }) + (data[cur] && data[cur].caption ? ": " + data[cur].caption : "");
     }
 
     function go(i) {

@@ -215,8 +215,11 @@
   }
   /* A failed return trip is never silent: remembered (so the header does not fake a login), reported to the
      toast listener, and logged to the console even without ?authdebug=1. */
+  /* User-facing reasons go through js/i18n.js (loaded first). Console/debug text below stays English on purpose. */
+  function tr(key) { return window.RPS_I18N ? window.RPS_I18N.t(key) : key; }
+
   function failLogin(reason) {
-    reason = String(reason || "unknown error");
+    reason = String(reason || tr("auth.err.unknown"));
     A.loginFailed = true;
     A.loginError = reason;
     try { console.warn("[rps-auth] login didn't complete: " + reason); } catch (e) { /* ignore */ }
@@ -226,7 +229,7 @@
   }
   function reasonOf(err) {
     if (!err) return "";
-    if (err.name === "AuthPKCECodeVerifierMissingError") return "this browser has no saved login attempt (clear storage, private window, or a different tab/browser). Please try again";
+    if (err.name === "AuthPKCECodeVerifierMissingError") return tr("auth.err.noVerifier");
     var m = err.message || err.error_description || err.code || String(err);
     if (err.status && String(m).indexOf(String(err.status)) < 0) m += " (HTTP " + err.status + ")";
     return m;
@@ -286,7 +289,7 @@
         if (window.supabase && window.supabase.createClient) { dbg("SDK: loaded"); resolve(window.supabase); }
         else reject(new Error("supabase-js did not initialise"));
       };
-      s.onerror = function () { reject(new Error("Could not load supabase-js (blocked or offline?)")); };
+      s.onerror = function () { reject(new Error(tr("auth.err.sdk"))); };
       document.head.appendChild(s);
     });
   }
@@ -330,7 +333,7 @@
   function signIn() {
     dbg("signIn: start", { redirectTo: cleanUrl(), storageKeysBefore: sbKeys() });
     return client().then(function (sb) {
-      if (!sb) throw new Error("Accounts are not open yet.");
+      if (!sb) throw new Error(tr("auth.err.notOpen"));
       return sb.auth.signInWithOAuth({
         provider: "github",
         options: { scopes: "read:user user:email", redirectTo: cleanUrl() }
@@ -370,12 +373,12 @@
       var err = res && res.error;
       var session = res && res.data && res.data.session;
       dbg("exchange: result", { ok: !err && !!session, error: err ? { name: err.name, status: err.status, message: err.message } : null });
-      if (err || !session) { failLogin(reasonOf(err) || "the server returned no session"); return; }
+      if (err || !session) { failLogin(reasonOf(err) || tr("auth.err.noSession")); return; }
       applySession(session);
       loginResult({ ok: true, viewer: A.viewer });
     }, function (e) {
       dbg("exchange: threw", String(e && e.message || e));
-      failLogin(reasonOf(e) || "could not reach the sign-in service");
+      failLogin(reasonOf(e) || tr("auth.err.unreachable"));
     }).then(function () {
       cleanVerifiers();
       // Reconcile the header with what the SDK really holds, so a failed exchange can never leave a stale cached viewer.
