@@ -1,5 +1,5 @@
 {
-  "_note": "Left-rail COMMUNITIES list. name = exact subreddit display name, icon = image path (64x64 PNG). Keep alphabetical, case-insensitive. images/subreddits/_default.png is the fallback (orange circle, white r/).",
+  "_note": "Left-rail COMMUNITIES list. name = exact subreddit display name, icon = image path (64x64 PNG). Keep alphabetical, case-insensitive. images/subreddits/_default.png is the fallback (red circle, white planet).",
   "subreddits": [
     {
       "name": "archlinux",

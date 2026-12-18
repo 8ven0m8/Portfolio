@@ -45,7 +45,10 @@
   function loadSubreddits() {
     return load("data/subreddits.json").then(function (j) {
       var l = Array.isArray(j) ? j : (j && j.subreddits) || [];
-      return l.filter(function (s) { return s && /^\w{1,21}$/.test(s.name || "") && /^[\w\/.-]+\.(png|webp|jpe?g)$/i.test(s.icon || ""); });
+      return l.filter(function (s) { return s && /^\w{1,21}$/.test(s.name || ""); }).map(function (s) {
+        /* a missing or malformed icon path becomes the default community icon */
+        return { name: s.name, icon: /^[\w\/.-]+\.(png|webp|jpe?g)$/i.test(s.icon || "") ? s.icon : "images/subreddits/_default.png" };
+      });
     }).catch(function () { return []; });
   }
 

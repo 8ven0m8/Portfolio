@@ -684,9 +684,17 @@
       localStorage.setItem(RECENT_KEY, JSON.stringify(names.slice(0, RECENT_MAX)));
     } catch (e) { /* storage blocked: nothing is shown */ }
   }
+  /* An icon that is missing from the JSON or fails to load (404, blocked) shows the default community icon. */
+  var SUB_DEFAULT = "images/subreddits/_default.png";
+  document.addEventListener("error", function (e) {
+    var img = e.target;
+    if (!img || img.tagName !== "IMG" || !img.hasAttribute("data-sub-fallback")) return;
+    img.removeAttribute("data-sub-fallback");   // one try only, so a missing default can't loop
+    img.src = SUB_DEFAULT;
+  }, true);
   function subRowHtml(s, star) {
     return '<div class="sub-row"><a class="nav-item sub-link" href="https://www.reddit.com/r/' + encodeURIComponent(s.name) + '/" data-sub="' + esc(s.name) + '">' +
-      '<img class="sub-ico" src="' + esc(s.icon) + '" alt="" width="32" height="32" decoding="async">' +
+      '<img class="sub-ico" src="' + esc(s.icon || SUB_DEFAULT) + '" data-sub-fallback alt="" width="32" height="32" decoding="async">' +
       '<span class="sub-name">r/' + esc(s.name) + "</span></a>" +
       (star ? '<button type="button" class="sub-star" aria-pressed="false" aria-label="' + esc(T("rail.favorite", { name: "r/" + s.name })) + '">' + ico("star", 20) + "</button>" : "") + "</div>";
   }
