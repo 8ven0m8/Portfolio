@@ -5,19 +5,39 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Content Manager · r/PranjalSapkota</title>
+  <meta name="color-scheme" content="light dark">
+  <title>r/PranjalSapkota admin</title>
   <link rel="icon" type="image/png" href="../images/favicon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
   <link rel="icon" type="image/x-icon" sizes="any" href="../images/favicon.ico">
   <link rel="apple-touch-icon" sizes="180x180" href="../images/apple-touch-icon.png">
+  <!-- Reddit Sans, the same font as the site (the editor theme in config.yml asks for it). -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <!-- Reads admin/config.yml. Only GitHub accounts with write access to the repo can save. -->
 </head>
 
 <body>
-  <!-- Decap CMS, pinned to an exact version with a Subresource Integrity hash. -->
-  <script src="https://unpkg.com/decap-cms@3.20.0/dist/decap-cms.js"
-    integrity="sha384-HwuwUUFG7xQ+KVx/w3JXTR0f8lFB70dK+z1dLpZcbwrE2d8r6b18AxDgX4iuUl12"
+  <!-- Sveltia CMS, pinned to an exact version with a Subresource Integrity hash. It reads admin/config.yml and keeps the same GitHub login Worker as before. -->
+  <script src="https://unpkg.com/@sveltia/cms@5.12.0/dist/sveltia-cms.js"
+    integrity="sha384-Qg+CIG+hbRORAmXljne7TNxImuL9xcQdonWVx46qQJ2Js2qK6NxRug6sATy+Fqx+"
     crossorigin="anonymous"></script>
+  <!-- Live preview of a post, as the site shows it (admin/preview.js + admin/preview.css). -->
+  <script src="preview.js"></script>
+  <script>
+    /* Link to the moderation page (admin/mod.html), shown as a shield button in the editor's top bar. It opens in a new tab.
+       To remove the button, delete this block. */
+    if (window.CMS) {
+      CMS.registerCustomPage({
+        id: "moderation",
+        label: "Mod tools (comments, users, activity)",
+        icon: "shield_person",
+        url: "mod.html",
+        newTab: true
+      });
+    }
+  </script>
 </body>
 
 </html>

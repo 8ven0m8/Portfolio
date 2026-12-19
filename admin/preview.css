@@ -1,0 +1,48 @@
+/* Preview-only styles for the content editor (loaded after css/reddit.css, which supplies the tokens and the post/card/comment look). */
+@import url("https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400;500;600;700&display=swap");
+
+body { padding: 0; }
+.pv-main { max-width: 720px; margin: 0 auto; padding: 16px 12px 48px; }
+.pv-intro { font-size: var(--fs-12); line-height: var(--lh-12); margin-bottom: 8px; }
+.pv-empty { padding: 32px 0; text-align: center; color: var(--text-2); }
+
+.pv-post { margin: 0 0 20px; padding: 0 0 16px; border-bottom: 1px solid var(--border); }
+.pv-post:last-child { border-bottom: 0; }
+.pv-meta { font-size: var(--fs-12); line-height: var(--lh-12); margin: 0 4px 4px; }
+.pv-meta code { font-family: var(--font-mono); color: var(--text-2); }
+.pv-card { margin-top: 0; }
+.pv-card:hover { background: transparent; }
+.pv-card .pc-title:focus-visible { outline-offset: 4px; border-radius: 4px; }
+.pv-card .pc-actions .pill { cursor: default; }
+.pv-card .media { border-radius: 16px; }
+
+.pv-h { margin: 16px 16px 0; font-size: var(--fs-12); line-height: var(--lh-12); font-weight: var(--fw-semibold); text-transform: uppercase; color: var(--muted); }
+.pv-full { padding-bottom: 0; }
+.pv-full .post-body { margin-top: 8px; }
+
+.pv-gallery { display: grid; gap: 12px; margin-top: 12px; }
+.pv-slide { margin: 0; }
+.pv-slide .media { margin-top: 0; }
+.pv-slide figcaption { margin-top: 4px; font-size: var(--fs-12); line-height: var(--lh-12); }
+
+.pv-alt { margin: 6px 4px 0; font-size: var(--fs-12); line-height: var(--lh-12); }
+.pv-warn {
+  margin: 8px 0 0; padding: 8px 12px; border-radius: 8px; border: 1px solid #f5b94a;
+  background: #5c3b00; color: #ffe9bf; font-size: var(--fs-12); line-height: var(--lh-12); font-weight: var(--fw-semibold);
+}
+[data-theme="light"] .pv-warn { background: #fff4d6; color: #5c3b00; border-color: #b87500; }
+
+.pv-comments { margin-top: 8px; padding: 0 16px; }
+.pv-comments > summary {
+  cursor: pointer; padding: 8px 0; font-size: var(--fs-14); line-height: var(--lh-14); font-weight: var(--fw-semibold); color: var(--text-2);
+}
+.pv-comments .comments { padding: 0; }
+.pv-comments .comment { margin-top: 10px; }
+.pv-comments .c-kids { margin-top: 4px; }
+
+/* Make sure links and flair text stay readable on the light theme (the flair tint comes from reddit.css). */
+.pv-main a { color: var(--link); text-decoration: underline; }
+/* The site's light-theme flair text (#0a6f86 on its 20% tint = 4.3:1, #0b7a4b = 4.0:1) is just under the 4.5:1 minimum for small text; the preview darkens it a little. */
+[data-theme="light"] .pv-main .flair { color: color-mix(in srgb, var(--fc) 72%, #000); }
+
+.pv-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

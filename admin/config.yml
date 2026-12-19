@@ -1,197 +1,371 @@
-# Decap CMS config for r/PranjalSapkota.   Editor: https://pranjalsapkota.com.np/admin/
+# Sveltia CMS config for r/PranjalSapkota.   Editor: https://pranjalsapkota.com.np/admin/
+# (Sveltia CMS reads the same config.yml format as Decap CMS.)
 #
 # Who may edit: only GitHub accounts with WRITE access to 8ven0m8/Portfolio can save here.
 # GitHub enforces that on every commit. There is no password or secret in this file.
-# Setup steps (GitHub OAuth App + Cloudflare Worker): see ADMIN_SETUP.txt in the repo root.
+# Setup steps (GitHub OAuth App + Cloudflare Worker) and the local editor: see ADMIN_SETUP.txt in the repo root.
+# Editing a label, hint or validation here changes the editor only. The saved JSON keeps its shape.
 
 backend:
   name: github
   repo: 8ven0m8/Portfolio
   branch: main
-  base_url: https://sveltia-cms-auth.sapkotapranjal25.workers.dev
+  base_url: https://sveltia-cms-auth.sapkotapranjal25.workers.dev   # the login Worker (unchanged)
 
-# Local trial: run `npx decap-server` in the repo root, serve the folder (python3 -m http.server 8000)
-# and open http://localhost:8000/admin/. Steps: ADMIN_SETUP.txt, part 1.
-# Decap only uses this on localhost; on pranjalsapkota.com.np it is ignored.
-local_backend: true
+# Editing on this computer: open http://localhost:8000/admin/ in Chrome or Edge and press "Work with Local Repository".
+# Sveltia needs no proxy server, so the old `local_backend` / `npx decap-server` setup is gone.
 
-publish_mode: simple      # every Save/Publish commits straight to main (GitHub Pages redeploys)
+app_title: r/PranjalSapkota admin
+logo:
+  src: /images/favicon.png     # the same red community icon as the site favicon
+  show_in_header: true
 site_url: https://pranjalsapkota.com.np
-media_folder: images      # uploads are committed here ...
-public_folder: /images    # ... and referenced on the site as /images/<file>
+display_url: https://pranjalsapkota.com.np
+theme:
+  colors:
+    accent: {light: '#c13200', dark: '#ff7a4d'}     # Reddit orange, picked for readable text contrast in each theme
+  fonts:
+    body: Reddit Sans
+    heading: Reddit Sans
+  border_radius: 8
+
+media_folder: images        # uploads are committed here ...
+public_folder: /images      # ... and referenced on the site as /images/<file>
+media_libraries:
+  default:
+    config:
+      slugify_filename: true   # My Photo.PNG is uploaded as my-photo.png
+output:
+  omit_empty_optional_fields: true   # keep optional keys (dateLabel, image, gallery ...) out of the JSON when empty, like today
+  json:
+    indent_style: space
+    indent_size: 2
 
 collections:
+  # ------------------------------------------------------------------------------------------------ POSTS
   - name: posts
     label: Posts
-    description: Every post on the feed. The Hot tab order comes from "Hot rank"; the New tab order from "Date".
+    icon: article
+    description: 'Every post on the feed. The **Hot** tab order comes from "Hot rank", the **New** tab order from "Date".'
     files:
       - name: posts
         label: All posts
+        icon: dynamic_feed
         file: data/posts.json
         format: json
         fields:
           - label: Posts
             name: posts
             widget: list
-            label_singular: Post
-            summary: '{{fields.flair}} | {{fields.title}}'
+            label_singular: post
+            collapsed: true                       # every post starts collapsed: you see "Flair · Title" and a thumbnail
+            summary: '{{flair}} · {{title}}'
+            thumbnail: image
+            allow_reorder: false                  # file order decides which made-up user gets which avatar picture, so do not shuffle it
+            hint: >-
+              One row per post. Open a post to edit it. New posts are added at the end of the file; that order only decides which
+              avatar picture a made-up user gets. Feed order comes from Pinned, Hot rank and Date.
             fields:
-              - {label: Post id (URL slug), name: id, widget: string, hint: 'Used in post.html?id=<slug>. Lowercase letters, digits and dashes. Do not change it for an existing post: links point at it.'}
-              - {label: Flair, name: flair, widget: select, options: [Project, Research, Experience, Certification, Meta]}
-              - {label: Author, name: author, widget: string, hint: 'u/name', pattern: ['^u/[A-Za-z0-9_-]{3,20}$', 'Write it like u/quiet_gradient (3 to 20 letters, digits, _ or -).']}
-              - {label: Pinned by moderators, name: pinned, widget: boolean, required: false, default: false, hint: 'Pinned posts always sit at the top of the feed.'}
-              - {label: Hot rank, name: hotRank, widget: number, value_type: int, min: 0, hint: 'Order on the Hot tab. 0 = first, 1 = second, and so on.'}
-              - {label: Date, name: date, widget: datetime, date_format: 'YYYY-MM-DD', time_format: false, format: 'YYYY-MM-DD', hint: 'Only used to sort the New tab.'}
-              - {label: Date label, name: dateLabel, widget: string, required: false, hint: 'Shown next to the post, e.g. "Aug 2026". Leave empty to show none.'}
-              - {label: Votes (seed score), name: votes, widget: number, value_type: int, hint: 'Made-up starting score. A visitor''s own vote is added on top.'}
-              - {label: Title, name: title, widget: string}
-              - label: Tags
-                name: tags
-                widget: list
+              # ---- Basics -------------------------------------------------------------------------------------------
+              - label: 'Basics · Title'
+                name: title
+                widget: string
+                hint: 'The headline shown on the feed card and at the top of the post page.'
+              - label: 'Basics · Post id (URL slug)'
+                name: id
+                widget: string
+                pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', 'Use lowercase letters, digits and single dashes only, e.g. my-new-project.']
+                hint: 'The post address: `post.html?id=your-slug`. Do NOT change it on an existing post: shared links, votes and replies are filed under it.'
+              - label: 'Basics · Flair'
+                name: flair
+                widget: select
+                options: [Project, Research, Experience, Certification, Meta]
+                hint: 'The coloured tag. These five are fixed because each has a colour in css/reddit.css (a new flair needs a CSS change too).'
+              - label: 'Basics · Author'
+                name: author
+                widget: string
+                pattern: ['^u/[A-Za-z0-9_-]{3,24}$', 'Write it like u/quiet_gradient (u/ then 3 to 24 letters, digits, _ or -).']
+                hint: 'Made-up Reddit-style user name, e.g. u/quiet_gradient. Comments written by this same name get the OP badge.'
+              - label: 'Basics · Pinned by moderators'
+                name: pinned
+                widget: boolean
                 required: false
-                field: {label: Tag, name: tag, widget: string}
-                hint: 'Tags show as chips and are searchable.'
-              - label: Links
-                name: links
-                widget: list
+                default: false
+                hint: 'Pinned posts always sit at the top of the feed, above every sort order.'
+              - label: 'Basics · Hot rank'
+                name: hotRank
+                widget: number
+                value_type: int
+                min: 0
+                hint: 'Position on the Hot tab (the default sort). 0 = first, 1 = second, and so on. Lower comes first. Give each post its own number.'
+              - label: 'Basics · Votes (starting score)'
+                name: votes
+                widget: number
+                value_type: int
+                hint: 'Made-up starting score shown on the post. A visitor''s own vote is added on top. The Top tab sorts by it.'
+              # ---- Dates --------------------------------------------------------------------------------------------
+              - label: 'Dates · Date (for sorting)'
+                name: date
+                widget: datetime
+                date_format: 'YYYY-MM-DD'
+                time_format: false
+                format: 'YYYY-MM-DD'
+                hint: 'A real date, YYYY-MM-DD. Only used to sort the New tab. Visitors never see it.'
+              - label: 'Dates · Date label (what visitors see)'
+                name: dateLabel
+                widget: string
                 required: false
-                label_singular: Link
-                summary: '{{fields.label}}'
-                fields:
-                  - {label: Label, name: label, widget: string}
-                  - {label: URL, name: url, widget: string, hint: 'https://... or a site file such as resume.pdf'}
-              - {label: Image (single), name: image, widget: image, required: false, hint: 'Used when the post has no gallery.'}
-              - {label: Image alt text, name: imageAlt, widget: string, required: false}
-              - label: Gallery
+                hint: 'The words shown next to the post, e.g. "Aug 2026", "2023 – 2027" or "In progress". Free text, unlike Date above. Leave empty to show none.'
+              # ---- Media --------------------------------------------------------------------------------------------
+              - label: 'Media · Image (single)'
+                name: image
+                widget: image
+                required: false
+                hint: 'Upload a picture (saved in images/). It shows when the post has no Gallery. Then fill in the alt text below.'
+              - label: 'Media · Image alt text'
+                name: imageAlt
+                widget: string
+                required: false
+                pattern: ['^\S.{4,}$', 'Describe the picture in at least 5 characters, e.g. "Screenshot of the FluxApply dashboard".']
+                hint: 'REQUIRED whenever an image is set. Alt text describes the image for screen readers and shows if the picture fails to load. Say what the picture shows. Leave empty only when there is no image.'
+              - label: 'Gallery (swipeable slides)'
                 name: gallery
                 widget: list
                 required: false
-                label_singular: Slide
-                summary: '{{fields.caption}}'
-                hint: 'Swipeable multi-image post. When present it replaces the single image.'
+                label_singular: slide
+                collapsed: true
+                summary: '{{caption}}'
+                thumbnail: src
+                hint: 'A multi-image post. With at least one slide, the gallery replaces the single image above.'
                 fields:
-                  - {label: Image, name: src, widget: image}
-                  - {label: Alt text, name: alt, widget: string}
-                  - {label: Caption, name: caption, widget: string, required: false}
-                  - {label: Verify link (URL), name: link, widget: string, required: false}
-              - {label: Body (HTML), name: body, widget: text, hint: 'Trusted HTML: <p>, <h3>, <ul>, <a href="post.html?id=slug">. Not Markdown.'}
-              - label: Comments
+                  - {label: Image, name: src, widget: image, hint: 'Upload a picture or choose one from images/.'}
+                  - {label: 'Alt text (required)', name: alt, widget: string, pattern: ['^\S.{4,}$', 'Describe the picture in at least 5 characters.'], hint: 'Describes the slide for screen readers. Required for every slide.'}
+                  - {label: Caption, name: caption, widget: string, required: false, hint: 'Short line shown under the slide.'}
+                  - {label: 'Verify link (URL)', name: link, widget: string, required: false, pattern: ['^https?://\S+$', 'Start with https:// (a full web address).'], hint: 'Where the "Verify" button on the slide goes, e.g. the certificate page.'}
+              # ---- Links & tags -------------------------------------------------------------------------------------
+              - label: 'Link buttons'
+                name: links
+                widget: list
+                required: false
+                label_singular: link
+                collapsed: true
+                summary: '{{label}}'
+                hint: 'Buttons shown under the post (GitHub, live site, paper, resume ...).'
+                fields:
+                  - {label: Button text, name: label, widget: string, hint: 'e.g. GitHub or Live demo.'}
+                  - label: URL
+                    name: url
+                    widget: string
+                    pattern: ['^(https?://\S+|mailto:\S+|[A-Za-z0-9_][A-Za-z0-9_./#?=&%-]*)$', 'Use a full https:// address, or a file or page on this site such as resume.pdf or post.html?id=slug.']
+                    hint: 'https://... for another website, or a file on this site such as resume.pdf.'
+              - label: 'Tags'
+                name: tags
+                widget: list
+                label_singular: tag
+                required: false
+                max: 8
+                hint: 'Short keywords shown as chips; visitors can click one to search for it. Press Enter to add the next one.'
+              # ---- Body ---------------------------------------------------------------------------------------------
+              - label: 'Body · Post text (HTML)'
+                name: body
+                widget: code
+                default_language: html
+                allow_language_selection: false
+                output_code_only: true
+                hint: 'Trusted HTML, NOT Markdown: `<p>…</p>`, `<h3>`, `<ul><li>`, `<strong>`, links like `<a href="post.html?id=slug">text</a>`. This box saves exactly what you type, so nothing gets rewritten.'
+              # ---- Seed comments ------------------------------------------------------------------------------------
+              # Replies nest up to 3 levels deep (comment > reply > reply > reply). The block is repeated per level because the editor has no recursion.
+              - label: 'Seed comments'
                 name: comments
                 widget: list
                 required: false
-                label_singular: Comment
-                summary: '{{fields.a}}: {{fields.b}}'
-                hint: 'Comment tree. Each comment can have Replies, up to 3 levels deep.'
+                label_singular: comment
+                collapsed: true
+                summary: '{{a}}: {{b}}'
+                allow_reorder: false                # ORDER MATTERS: real votes and visitor replies are stored against each comment's position (<post id>:<position>)
+                hint: >-
+                  The made-up starting comments. WARNING: do not delete or move existing comments. Votes and replies from real visitors
+                  are filed under each comment's position, so removing or reordering one makes them land on the wrong comment.
+                  Add new comments at the END of a list instead.
                 fields:
-                  - {label: Author, name: a, widget: string, hint: 'e.g. u/coffee_machine. Use the post author''s name for the OP badge.'}
-                  - {label: Original poster (older flag, not used any more), name: op, widget: boolean, required: false, default: false, hint: 'The OP badge is automatic: it shows when the comment author is the same as the post author.'}
-                  - {label: Score, name: v, widget: number, value_type: int}
-                  - {label: Comment (HTML), name: b, widget: text}
+                  - {label: Author, name: a, widget: string, pattern: ['^u/[A-Za-z0-9_-]{3,24}$', 'Write it like u/coffee_machine.'], hint: 'e.g. u/coffee_machine. Use the post author''s name to get the OP badge (it is automatic).'}
+                  - {label: Score, name: v, widget: number, value_type: int, hint: 'Starting vote score for this comment.'}
+                  - {label: 'Comment (HTML)', name: b, widget: text, hint: 'Trusted HTML, e.g. `<p>Nice work!</p>`. Not Markdown.'}
                   - label: Replies
                     name: r
                     widget: list
                     required: false
-                    label_singular: Reply
-                    summary: '{{fields.a}}: {{fields.b}}'
+                    label_singular: reply
+                    collapsed: true
+                    summary: '{{a}}: {{b}}'
+                    allow_reorder: false
+                    hint: 'Replies to this comment. Same warning: keep the existing order and add new ones at the end.'
                     fields:
-                      - {label: Author, name: a, widget: string}
-                      - {label: Original poster (older flag, not used any more), name: op, widget: boolean, required: false, default: false, hint: 'The OP badge is automatic: it shows when the comment author is the same as the post author.'}
+                      - {label: Author, name: a, widget: string, pattern: ['^u/[A-Za-z0-9_-]{3,24}$', 'Write it like u/coffee_machine.']}
                       - {label: Score, name: v, widget: number, value_type: int}
-                      - {label: Comment (HTML), name: b, widget: text}
+                      - {label: 'Comment (HTML)', name: b, widget: text}
                       - label: Replies
                         name: r
                         widget: list
                         required: false
-                        label_singular: Reply
-                        summary: '{{fields.a}}: {{fields.b}}'
+                        label_singular: reply
+                        collapsed: true
+                        summary: '{{a}}: {{b}}'
+                        allow_reorder: false
                         fields:
-                          - {label: Author, name: a, widget: string}
-                          - {label: Original poster (older flag, not used any more), name: op, widget: boolean, required: false, default: false, hint: 'The OP badge is automatic: it shows when the comment author is the same as the post author.'}
+                          - {label: Author, name: a, widget: string, pattern: ['^u/[A-Za-z0-9_-]{3,24}$', 'Write it like u/coffee_machine.']}
                           - {label: Score, name: v, widget: number, value_type: int}
-                          - {label: Comment (HTML), name: b, widget: text}
+                          - {label: 'Comment (HTML)', name: b, widget: text}
                           - label: Replies
                             name: r
                             widget: list
                             required: false
-                            label_singular: Reply
-                            summary: '{{fields.a}}: {{fields.b}}'
+                            label_singular: reply
+                            collapsed: true
+                            summary: '{{a}}: {{b}}'
+                            allow_reorder: false
                             fields:
-                              - {label: Author, name: a, widget: string}
-                              - {label: Original poster (older flag, not used any more), name: op, widget: boolean, required: false, default: false, hint: 'The OP badge is automatic: it shows when the comment author is the same as the post author.'}
+                              - {label: Author, name: a, widget: string, pattern: ['^u/[A-Za-z0-9_-]{3,24}$', 'Write it like u/coffee_machine.']}
                               - {label: Score, name: v, widget: number, value_type: int}
-                              - {label: Comment (HTML), name: b, widget: text}
+                              - {label: 'Comment (HTML)', name: b, widget: text}
 
+  # ------------------------------------------------------------------------------------------------ SIDEBAR
   - name: sidebar
     label: Sidebar and links
-    description: About box, rules, moderators, tech stack, certifications and social links.
+    icon: view_sidebar
+    description: 'About box, rules, moderators, tech stack, certifications, social links and the contact form.'
     files:
       - name: sidebar
         label: Sidebar
+        icon: view_sidebar
         file: data/sidebar.json
         format: json
         fields:
-          - {label: Community name, name: name, widget: string}
-          - {label: Community icon, name: icon, widget: image, required: false}
-          - label: About
+          - {label: Community name, name: name, widget: string, hint: 'Shown in the header and tab title, e.g. r/PranjalSapkota.'}
+          - {label: Community icon, name: icon, widget: image, required: false, hint: 'The round community picture (the profile photo). Choose or upload a picture from images/.'}
+          - label: About box
             name: about
             widget: object
+            hint: 'The "About community" card.'
             fields:
-              - {label: Bio, name: bio, widget: text}
+              - {label: Bio, name: bio, widget: text, hint: 'A few sentences about you. Plain text.'}
               - {label: Location, name: location, widget: string}
-              - {label: Status line, name: status, widget: string}
-              - {label: Members (joke counter), name: members, widget: number, value_type: int}
-              - {label: Online (joke counter), name: online, widget: number, value_type: int}
-              - {label: Rank, name: rank, widget: string}
-              - {label: Rank note, name: rankNote, widget: string}
+              - {label: Status line, name: status, widget: string, hint: 'e.g. Currently: Intern at Channakya Software.'}
+              - {label: 'Members (joke counter)', name: members, widget: number, value_type: int, min: 0, hint: 'A made-up number, shown like Reddit''s member count.'}
+              - {label: 'Online (joke counter)', name: online, widget: number, value_type: int, min: 0}
+              - {label: Rank, name: rank, widget: string, hint: 'e.g. Top 1%.'}
+              - {label: Rank note, name: rankNote, widget: string, hint: 'The small text after the rank, e.g. "of portfolios".'}
           - label: Community rules
             name: rules
             widget: list
-            label_singular: Rule
-            summary: '{{fields.t}}'
+            label_singular: rule
+            collapsed: true
+            summary: '{{t}}'
+            hint: 'Numbered in the order shown here. Use the arrows on a rule to reorder.'
             fields:
-              - {label: Rule, name: t, widget: string}
+              - {label: Rule title, name: t, widget: string}
               - {label: Explanation, name: d, widget: text}
           - label: Moderators
             name: mods
             widget: list
-            label_singular: Moderator
-            summary: '{{fields.name}}'
+            label_singular: moderator
+            collapsed: true
+            summary: '{{name}}'
             fields:
-              - {label: Name, name: name, widget: string}
+              - {label: User name, name: name, widget: string, pattern: ['^u/[A-Za-z0-9_-]{3,24}$', 'Write it like u/8ven0m8.'], hint: 'e.g. u/8ven0m8.'}
           - label: Tech stack
             name: stack
             widget: list
-            label_singular: Category
-            summary: '{{fields.cat}}'
+            label_singular: category
+            collapsed: true
+            summary: '{{cat}}'
+            hint: 'Groups of skills, e.g. Languages: Python, SQL.'
             fields:
               - {label: Category, name: cat, widget: string}
-              - label: Items
-                name: items
-                widget: list
-                field: {label: Item, name: item, widget: string}
+              - {label: Items, name: items, widget: list, hint: 'Press Enter to add the next item.'}
           - label: Certifications
             name: certs
             widget: list
-            label_singular: Certification
-            summary: '{{fields.label}}'
+            label_singular: certification
+            collapsed: true
+            summary: '{{label}}'
             fields:
-              - {label: Label, name: label, widget: string}
-              - {label: URL, name: url, widget: string}
-              - {label: Related post id, name: post, widget: string, required: false}
-          - label: Links
+              - {label: Name, name: label, widget: string}
+              - label: URL
+                name: url
+                widget: string
+                pattern: ['^(https?://\S+|[A-Za-z0-9_][A-Za-z0-9_./#?=&%-]*)$', 'Use a full https:// address, or a file on this site such as images/cert.pdf.']
+                hint: 'https://... certificate page, or a file on this site such as images/Quantum-AI.pdf.'
+              - {label: 'Related post id (optional)', name: post, widget: string, required: false, pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', 'The post id slug, e.g. quantum-ai-workshop.'], hint: 'The id of the post this certificate belongs to. Leave empty if none.'}
+          - label: Social links
             name: links
             widget: list
-            label_singular: Link
-            summary: '{{fields.label}}'
+            label_singular: link
+            collapsed: true
+            summary: '{{label}}'
             fields:
-              - {label: Label, name: label, widget: string}
-              - {label: URL, name: url, widget: string}
-              - {label: Icon, name: icon, widget: select, options: [github, linkedin, kaggle, hf, x, mail]}
-          - {label: Contact email, name: email, widget: string}
+              - {label: Name, name: label, widget: string, hint: 'e.g. GitHub.'}
+              - {label: URL, name: url, widget: string, pattern: ['^(https?://\S+|mailto:\S+)$', 'Use a full https:// address.']}
+              - {label: Icon, name: icon, widget: select, options: [github, linkedin, kaggle, hf, x, mail], hint: 'hf = Hugging Face.'}
+          - {label: Contact email, name: email, widget: string, pattern: ['^[^@\s]+@[^@\s]+\.[^@\s]+$', 'Enter an email address.'], hint: 'Where contact-form messages go.'}
           - label: Contact form (Web3Forms)
             name: web3
             widget: object
-            hint: 'The Web3Forms access key is a public, client-side key by design (it is visible in the page source). Leave it as is unless you rotate it.'
+            collapsed: true
+            hint: 'The Web3Forms access key is a public, client-side key by design (it is visible in the page source). Leave this as is unless you rotate the key.'
             fields:
               - {label: Access key, name: accessKey, widget: string}
-              - {label: Endpoint, name: endpoint, widget: string}
+              - {label: Endpoint, name: endpoint, widget: string, pattern: ['^https://\S+$', 'Start with https://.']}
+
+  # ------------------------------------------------------------------------------------------------ SUBREDDITS
+  - name: subreddits
+    label: Communities (left rail)
+    icon: groups
+    description: 'The COMMUNITIES list in the left rail of the site.'
+    files:
+      - name: subreddits
+        label: Communities list
+        icon: groups
+        file: data/subreddits.json
+        format: json
+        media_folder: /images/subreddits     # uploads go to images/subreddits (a leading / = from the repo root) ...
+        public_folder: /images/subreddits    # ... and are saved as /images/subreddits/<file>, which the site accepts (it also accepts the old form without the slash)
+        fields:
+          - {name: _note, widget: hidden, required: false}
+          - label: Communities
+            name: subreddits
+            widget: list
+            label_singular: community
+            collapsed: true
+            summary: '{{name}}'
+            thumbnail: icon
+            hint: 'Keep the list alphabetical, ignoring upper and lower case. A community with no icon shows the default red planet.'
+            fields:
+              - {label: Community name, name: name, widget: string, pattern: ['^\w{1,21}$', 'Letters, digits and _ only, up to 21 characters. No r/ in front.'], hint: 'The exact name without "r/", e.g. C_Programming.'}
+              - {label: 'Icon (64×64 PNG)', name: icon, widget: image, required: false, hint: 'A small square picture. Leave empty to use the default planet.'}
+
+  # ------------------------------------------------------------------------------------------------ AVATARS
+  - name: avatars
+    label: Made-up user pictures
+    icon: face
+    description: 'The pictures handed out to made-up users (post authors and commenters).'
+    files:
+      - name: avatars
+        label: Avatar pictures
+        icon: face
+        file: data/avatars.json
+        format: json
+        media_folder: /images/avatars        # this folder shows up in the Asset Library: upload new pictures there first
+        public_folder: /images/avatars
+        fields:
+          - {name: _note, widget: hidden, required: false}
+          - label: Picture file names
+            name: files
+            widget: list
+            label_singular: picture file name
+            allow_reorder: false
+            pattern: ['^[\w][\w .-]*\.(png|jpe?g|webp)(,[\w][\w .-]*\.(png|jpe?g|webp))*$', 'Each entry must be a file name ending in .png, .jpg, .jpeg or .webp, with no folder.']
+            hint: >-
+              One file name per picture, e.g. avatar5.png, already uploaded to images/avatars (open Assets, then the images/avatars folder).
+              ADD NEW ONES AT THE END: pictures are handed out in this order, so changing the order or removing one changes
+              which user has which picture.

@@ -55,6 +55,8 @@
     close: '<path d="M5 5l14 14M19 5L5 19"/>',
     pinloc: '<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
     brief: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>',
+    /* shield-check: Lucide (https://lucide.dev, ISC licence). Used by "Mod tools" in Settings. */
+    shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
     flame: '<path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z"/>',
     sparkle: '<path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/>',
     top: '<path d="M5 21V11M12 21V3M19 21v-7"/>',
@@ -354,6 +356,7 @@
       '<button type="button" class="nav-item" id="amDark" role="switch" aria-checked="' + (getTheme() === "dark") + '" data-keep>' + ico("moon", 20) + '<span class="am-grow">' + TH("account.darkMode") + '</span><span class="am-switch" aria-hidden="true"></span></button>' +
       '<button type="button" class="nav-item only-phone" data-open="contact">' + ico("chat", 20) + "<span>" + TH("mods.message") + "</span></button>" +
       '<button type="button" class="nav-item" data-open="resume">' + ico("file", 20) + "<span>" + TH("resume.title") + "</span></button>" +
+      (v.isAdmin ? menuItem("shield", T("account.modTools"), "/admin/mod.html") : "") +
       (v.isAdmin ? menuItem("brief", T("account.siteAdmin"), "/admin/") : "") +
       langRowHTML("amLang") + "</div>" +
       langViewHTML("amLang", "amLangTitle", "account.backToSettings");
