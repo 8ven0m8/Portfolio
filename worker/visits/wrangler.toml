@@ -13,7 +13,7 @@ RESPECT_PRIVACY_SIGNALS = "false"     # "false": requests with DNT: 1 or Sec-GPC
 
 # PRIMARY MODE (Step 5b): uncomment AFTER pranjalsapkota.com.np is active on Cloudflare (its DNS records proxied, orange cloud), then `npx wrangler deploy`.
 # Deploying with these lines before the domain is on your Cloudflare account fails, which is why they are commented out.
-# routes = [
-#   { pattern = "pranjalsapkota.com.np/*", zone_name = "pranjalsapkota.com.np" },
-#   { pattern = "www.pranjalsapkota.com.np/*", zone_name = "pranjalsapkota.com.np" },
-# ]
+routes = [
+  { pattern = "pranjalsapkota.com.np/*", zone_name = "pranjalsapkota.com.np" },
+  { pattern = "www.pranjalsapkota.com.np/*", zone_name = "pranjalsapkota.com.np" },
+]
