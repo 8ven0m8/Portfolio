@@ -321,7 +321,7 @@
 
   "privacy.title": "プライバシーノート · r/PranjalSapkota",
   "privacy.h1": "プライバシーノート",
-  "privacy.updated": "短く、わかりやすく。最終更新：2026年12月（通知を追加）。",
+  "privacy.updated": "短く、わかりやすく。最終更新：2026年12月（匿名の訪問数カウントを追加）。",
   "privacy.intro": "このサイトを読むのにアカウントは必要ありません。アカウントは、GitHub でのログイン、プロフィールページの作成、コメント、投票のためだけのものです。",
   "privacy.hStored": "ログイン時に保存される情報",
   "privacy.liGithub": "<strong>GitHub プロフィールから：</strong>GitHub のユーザー名、表示名、アバターの URL。",
@@ -336,6 +336,14 @@
   "privacy.why": "別のパスワードなしでログインできるようにし、プロフィールを表示し、コメントと投票を正しい人に結び付け、カルマを集計し、スパムを防ぐため（1つのアカウントが1分間に投稿できるコメントは数件です）。何も販売せず、広告目的で共有せず、ウェブ上での追跡にも使いません。",
   "privacy.hWhere": "保存場所",
   "privacy.where": "アカウントとプロフィールは、ホスト型データベースサービスの <a href=\"https://supabase.com/privacy\" target=\"_blank\" rel=\"noopener noreferrer\">Supabase</a> に保存されます。ログインは <a href=\"https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\" target=\"_blank\" rel=\"noopener noreferrer\">GitHub</a> を経由し、パスワードは GitHub が管理します。ブラウザには、ログインセッションと一部の表示設定（テーマ、言語、「参加済み」）が、お使いのデバイスのローカルストレージに保存されます。",
+  "privacy.hVisits": "訪問数のカウント（アカウント不要）",
+  "privacy.visits": "このサイトがどれくらい読まれているかを把握するため、ページの表示は匿名でカウントされます。アカウントの有無にかかわらずすべての訪問者が対象で、Do Not Track や Global Privacy Control を有効にしている方も含まれます。Cookie は使いません。",
+  "privacy.liVisitStored": "<strong>1回の表示で保存されるもの：</strong>日付、表示されたページ（開いた投稿を除き、クエリ文字列は含みません）、参照元サイト（google.com のようなドメインのみ、または「direct」）、おおまかな端末の種類（スマートフォン・タブレット・パソコン）、国、そして下で説明するランダムに見えるコード（ハッシュ）です。",
+  "privacy.liVisitNot": "<strong>保存されないもの：</strong>IPアドレス、ブラウザーのユーザーエージェントの全文、Cookie、ブラウザーに保存されるID。ある日の訪問を翌日の訪問と結びつけるものは何もありません。",
+  "privacy.liVisitHash": "<strong>「ユニーク訪問者」の数え方：</strong>IPアドレスとブラウザー情報を、毎日（UTC）入れ替わり古いものは削除される秘密のランダムなソルトと混ぜ、一方向ハッシュ（SHA-256。Plausible Analytics と同じ方式）にかけます。保存されるのはそのハッシュだけなので、IPアドレスに戻すことも、別の日のハッシュと照合することもできません。IPアドレスはその計算のためにメモリ上でのみ使われ、保存されません。",
+  "privacy.liVisitWhere": "<strong>誰がどこで数えるか：</strong>カウントは小さな Cloudflare Worker が行います。ページが要求されたときにネットワークの端で行うか、予備として、ページが送る小さなメッセージ（ページのアドレスと参照元サイトのみ）で行います。国は接続から Cloudflare が提供します。合計を見られるのはモデレーターだけで、モデレーションツール内で表示されます。",
+  "privacy.liVisitKeep": "<strong>保存期間：</strong>訪問の記録は約13か月後に削除されます。管理ページはカウントされません。",
+  "privacy.visitsHosts": "どのホスティングでも同様に、GitHub Pages、Cloudflare、Supabase は短期間の独自の技術ログ（IPアドレスを含みます）を保持することがあります。これらはこのカウントとは別のもので、私は利用しません。",
   "privacy.hDelete": "データの削除",
   "privacy.delete": "<a data-email href=\"mailto:\">モデレーター</a>にメールするか、<button type=\"button\" class=\"link-btn\" data-open=\"contact\">モデレーターにメッセージ</button>を使ってください。GitHub アカウントのアドレスから、または GitHub のユーザー名を添えてご連絡ください。アカウントとプロフィール、コメントと投票は削除されます（あなたのコメントの下に他の人が書いた返信も一緒に削除されます。コメントだけを削除したい場合は、モデレーターにその旨をお伝えください）。いつでもログアウトでき、GitHub の Settings → Applications からこのサイトのアクセス権を削除することもできます。"
 }

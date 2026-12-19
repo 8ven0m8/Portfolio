@@ -1,13 +1,14 @@
 /* r/PranjalSapkota: moderation dashboard (admin/mod.html). English only on purpose (a moderator tool).
  *
- * Needs supabase/step4.sql (plus step 2 and 3). Every call below is an RPC that checks is_admin() inside the database, so this
+ * Needs supabase/step4.sql (plus step 2 and 3); the Visitors tab and the Overview "Visitors (7d)" card also need supabase/step5.sql. Every call below is an RPC that checks is_admin() inside the database, so this
  * page is only a convenience: hiding it from other people is cosmetic, Row Level Security + those checks are the real gate.
  *
  *   Gate        loading | off (accounts not configured) | login | denied (logged in, not a moderator) | missing (step4.sql not run) | error
- *   Views       #overview  #comments  #users  #activity   (hash routing; real links, aria-current, focus moves to the view's h1)
+ *   Views       #overview  #comments  #users  #activity  #visitors   (hash routing; real links, aria-current, focus moves to the view's h1)
  *   Comments    admin_comments(filter, search, post, limit, offset) / admin_remove_comments(ids) / admin_restore_comment(id)
  *   Users       admin_users(search, limit, offset) / set_banned(user, banned)   (step 2's function; false lifts a ban)
  *   Activity    admin_banned_activity(limit) + the newest rows of admin_users()
+ *   Visitors    admin_visitor_stats(days) / admin_top_pages / admin_top_referrers / admin_devices / admin_countries (step 5; anonymous, daily-hash uniques)
  *
  * Accessibility notes: real tables with <caption> and scope; every button has a text name that says what it acts on; confirm dialogs are
  * native <dialog> (focus trap, Esc, inert page) and return focus; results and toasts are announced through aria-live regions; the chart has a
@@ -94,6 +95,8 @@
     c: { filter: "all", q: "", post: "", page: 0, rows: [], total: 0, sel: {}, req: 0, loaded: false },
     u: { q: "", page: 0, rows: [], total: 0, req: 0, loaded: false },
     act: { loaded: false, req: 0 },
+    v: { days: 30, loaded: false, req: 0, res: null, at: null },      // Visitors tab (step 5)
+    vc: null,                                                          // Overview "Visitors (7d)" card: { state: loading|ready|missing|error, data }
     opener: null
   };
 
@@ -273,12 +276,12 @@
     });
   }
   function resetData() {
-    S.c.loaded = S.u.loaded = S.act.loaded = false;
-    S.c.sel = {}; S.c.rows = []; S.u.rows = [];
+    S.c.loaded = S.u.loaded = S.act.loaded = S.v.loaded = false;
+    S.c.sel = {}; S.c.rows = []; S.u.rows = []; S.vc = null; S.v.res = null; S.v.req++;
   }
 
   /* ---------- views ---------- */
-  var VIEWS = ["overview", "comments", "users", "activity"];
+  var VIEWS = ["overview", "comments", "users", "activity", "visitors"];
   function routeFromHash() {
     var h = (location.hash || "").replace(/^#/, "").split("?")[0];
     return VIEWS.indexOf(h) > -1 ? h : "overview";
@@ -288,7 +291,8 @@
     VIEWS.forEach(function (v) { $("#view-" + v).hidden = v !== name; });
     $$("#modNav a").forEach(function (a) { if (a.getAttribute("data-view") === name) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     document.title = $("#view-" + name).getAttribute("data-title") + " · Mod tools · r/PranjalSapkota";
-    if (name === "overview") { paintStats(); }
+    if (name === "overview") { paintStats(); paintVisitorCard(); }
+    if (name === "visitors" && !S.v.loaded) loadVisitors();
     if (name === "comments" && !S.c.loaded) loadComments();
     if (name === "users" && !S.u.loaded) loadUsers();
     if (name === "activity" && !S.act.loaded) loadActivity();
@@ -301,6 +305,7 @@
     $("#gate").hidden = true; $("#app").hidden = false;
     paintWho();
     loadPosts();
+    loadVisitorCard();
     showView(routeFromHash(), false);
     paintStats();
     S.booted = true;
@@ -316,6 +321,7 @@
       sel.innerHTML = '<option value="">All posts</option>' + S.posts.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.title) + "</option>"; }).join("");
       sel.value = cur;
       if (S.c.loaded && S.c.rows.length) paintComments();       // titles arrived after the rows
+      if (S.v.res) paintVisitors();                              // ... and after the visitor tables
     }).catch(function () { /* titles fall back to the post id */ });
     return S.postsReady;
   }
@@ -379,7 +385,7 @@
       '<details class="chart-data"><summary>Show the numbers as a table</summary><div class="tbl-wrap small"><table class="dt"><caption class="sr-only">Comments posted per day, last 30 days</caption><thead><tr><th scope="col">Day</th><th scope="col" class="num">Comments posted</th></tr></thead><tbody>' +
       daily.slice().reverse().map(function (d) { return '<tr><th scope="row">' + esc(label(d)) + '</th><td class="num">' + num(d.n) + "</td></tr>"; }).join("") + "</tbody></table></div></details>";
   }
-  $("#refreshStats").addEventListener("click", function () { loadStats(); });
+  $("#refreshStats").addEventListener("click", function () { loadStats(); loadVisitorCard(); });
 
   /* ---------- shared bits for the two lists ---------- */
   function skeleton(rows) {
@@ -578,7 +584,11 @@
       (which === "c" ? loadComments() : loadUsers()).then(function () { $(which === "c" ? "#cResults" : "#uResults").focus(); window.scrollTo(0, 0); });
       return;
     }
-    if ((t = e.target.closest("[data-retry]"))) { t.getAttribute("data-retry") === "comments" ? loadComments() : t.getAttribute("data-retry") === "users" ? loadUsers() : loadActivity(); return; }
+    if ((t = e.target.closest("[data-retry]"))) {
+      var what = t.getAttribute("data-retry");
+      if (what === "visitors") loadVisitors(); else if (what === "comments") loadComments(); else if (what === "users") loadUsers(); else loadActivity();
+      return;
+    }
     if ((t = e.target.closest("[data-clear]"))) { t.getAttribute("data-clear") === "comments" ? clearCommentFilters() : clearUserSearch(); return; }
     if ((t = e.target.closest("[data-goto]"))) {            // "Review removed comments" on the overview
       S.c.filter = t.getAttribute("data-goto"); S.c.q = ""; S.c.post = ""; resetCommentPaging();
@@ -737,6 +747,267 @@
     });
   }
   $("#refreshAct").addEventListener("click", loadActivity);
+
+  /* ---------- visitors (supabase/step5.sql + the rps-visits Cloudflare Worker) ----------
+   * admin_visitor_stats(days) / admin_top_pages / admin_top_referrers / admin_devices / admin_countries. All numbers are anonymous:
+   * "unique visitors" are daily-rotating hashes, so the total for a range is the sum of each day's visitors (someone who comes on
+   * two days counts twice). The page says so. Days are UTC days. */
+  var NF2 = new Intl.NumberFormat("en", { maximumFractionDigits: 2 });
+  var DFU = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", timeZone: "UTC" });
+  var DEVICE_NAMES = { mobile: "Mobile", tablet: "Tablet", desktop: "Desktop" };
+  var PAGE_NAMES = { "/": "Home feed", "/post": "A post page (no post id)", "/u": "Visitor profile pages", "/privacy": "Privacy note" };
+  var PAGE_URLS = { "/": "../index.html", "/u": null, "/privacy": "../privacy.html", "/post": null };
+  var regionNames = null;
+  try { regionNames = new Intl.DisplayNames("en", { type: "region" }); } catch (e) { /* older browser: show the code */ }
+  function countryName(c) { try { return (regionNames && regionNames.of(c)) || c; } catch (e) { return c; } }
+  function dayLabel(iso) { var p = String(iso).split("-"); return DFU.format(new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], 12))); }
+  function settle(p) { return p.then(function (d) { return { ok: true, d: d }; }, function (e) { return { ok: false, e: e }; }); }
+
+  /* Overview: the small "Visitors (7d)" card */
+  function loadVisitorCard() {
+    S.vc = { state: "loading" };
+    paintVisitorCard();
+    return rpc("admin_visitor_stats", { p_days: 7 }).then(function (d) { S.vc = { state: "ready", data: d }; }, function (err) {
+      S.vc = { state: kindOf(err) === "missing" ? "missing" : "error", err: err };
+    }).then(paintVisitorCard);
+  }
+  function miniSpark(daily) {
+    var W = 160, H = 44, P = 3, n = daily.length, top = Math.max.apply(null, daily.map(function (d) { return d.visitors; }).concat([1]));
+    function X(i) { return P + i * (W - 2 * P) / (n - 1 || 1); }
+    function Y(v) { return H - P - (v / top) * (H - 2 * P); }
+    var line = "M" + daily.map(function (d, i) { return X(i).toFixed(1) + "," + Y(d.visitors).toFixed(1); }).join(" L");
+    var area = line + " L" + X(n - 1).toFixed(1) + "," + (H - P) + " L" + X(0).toFixed(1) + "," + (H - P) + " Z";
+    return '<svg class="vspark" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="spark-area" d="' + area + '"/><path class="spark-line" d="' + line + '"/></svg>';
+  }
+  function paintVisitorCard() {
+    var box = $("#visCard"), c = S.vc;
+    if (!box) return;
+    if (!c || c.state === "loading") { box.setAttribute("aria-busy", "true"); box.innerHTML = '<p class="muted">Loading…</p>'; return; }
+    box.setAttribute("aria-busy", "false");
+    var open = '<a class="kpi-link" href="#visitors">Open Visitors<span class="sr-only"> for the full breakdown</span></a>';
+    if (c.state === "missing") { box.innerHTML = '<p class="vcard-msg">Visitor analytics are not set up yet. Run <code>supabase/step5.sql</code> and deploy the <code>rps-visits</code> Worker (SUPABASE_SETUP.txt, Step 5).</p>' + open; return; }
+    if (c.state === "error") { box.innerHTML = '<p class="vcard-msg">Couldn\u2019t load the visitor numbers: ' + esc(errText(c.err)) + "</p>" + open; return; }
+    var s = c.data || {};
+    if (!s.any_data) { box.innerHTML = '<p class="vcard-msg">No visits recorded yet. They appear here a few seconds after someone opens the public site.</p>' + open; return; }
+    box.innerHTML = '<div class="vcard-main"><p class="vcard-num"><span class="kpi-val">' + esc(num(s.unique_visitors)) + '</span> <span class="vcard-lab">unique visitors</span></p>' +
+      '<p class="kpi-sub">' + esc(plural(s.page_views, "page view")) + " in the last 7 days, " + esc(num(s.today_visitors)) + " today (UTC)</p>" + open + "</div>" +
+      '<div class="vcard-spark">' + miniSpark(s.daily || []) + '<p class="vcard-spark-l" aria-hidden="true">visitors per day, last 7 days</p></div>';
+  }
+
+  /* Visitors tab */
+  function loadVisitors(opts) {
+    opts = opts || {};
+    var v = S.v, req = ++v.req, days = v.days;
+    v.loaded = true;
+    $("#vBody").setAttribute("aria-busy", "true");
+    if (!opts.keep) $("#vBody").innerHTML = skeleton(4);
+    $("#vStamp").textContent = "Loading the last " + days + " days\u2026";
+    return Promise.all([
+      settle(rpc("admin_visitor_stats", { p_days: days })), settle(rpc("admin_top_pages", { p_days: days, p_limit: 10 })),
+      settle(rpc("admin_top_referrers", { p_days: days, p_limit: 10 })), settle(rpc("admin_devices", { p_days: days })),
+      settle(rpc("admin_countries", { p_days: days, p_limit: 100 })), loadWorld(), S.postsReady || null
+    ]).then(function (r) {
+      if (req !== v.req) return;
+      v.res = { days: days, stats: r[0], pages: r[1], refs: r[2], devs: r[3], ctry: r[4], world: r[5] };
+      v.at = new Date();
+      paintVisitors();
+    });
+  }
+  function vSetup(title, text) { return stateBox("", title, text); }
+  function bar(n, max) { return '<span class="vbar" aria-hidden="true"><span style="width:' + (max ? Math.max(2, Math.round(n * 100 / max)) : 0) + '%"></span></span>'; }
+  function vPanelError(r, what) { return stateBox("is-error", "Couldn\u2019t load " + what, errText(r.e), '<button type="button" class="btn primary" data-retry="visitors">Try again</button>'); }
+  function vTable(caption, firstCol, rows, withShare) {
+    return '<div class="vt-wrap"><table class="vt"><caption class="sr-only">' + esc(caption) + "</caption><thead><tr><th scope=\"col\">" + esc(firstCol) + "</th>" +
+      (withShare ? '<th scope="col" class="num">Share</th>' : "") + '<th scope="col" class="num">Views</th><th scope="col" class="num">Visitors</th></tr></thead><tbody>' + rows + "</tbody></table></div>";
+  }
+  function pageCell(r) {
+    var label, url = null, sub = "";
+    if (r.post_id) { label = postTitle(r.post_id); url = "../post.html?id=" + encodeURIComponent(r.post_id); sub = "Post"; }
+    else { label = PAGE_NAMES[r.path] || r.path; url = PAGE_URLS[r.path] || null; sub = r.path; }
+    return (url ? '<a class="u-link" href="' + esc(url) + '">' + esc(label) + "</a>" : esc(label)) + (sub ? ' <span class="vsub">' + esc(sub) + "</span>" : "");
+  }
+  function paintVisitors() {
+    var v = S.v, R = v.res, body = $("#vBody");
+    if (!R) return;
+    body.setAttribute("aria-busy", "false");
+    var st = R.stats;
+    if (!st.ok) {
+      var k = kindOf(st.e);
+      $("#vStamp").textContent = k === "missing" ? "Visitor analytics are not installed yet." : "Couldn\u2019t load the visitor numbers.";
+      body.innerHTML = k === "missing"
+        ? stateBox("", "Visitor analytics are not set up yet", "Run supabase/step5.sql once in the Supabase SQL editor and deploy the rps-visits Cloudflare Worker, then reload. The steps are in SUPABASE_SETUP.txt under \u201cStep 5: visitor analytics\u201d.", '<button type="button" class="btn primary" data-retry="visitors">I did it, check again</button>')
+        : stateBox("is-error", "Couldn\u2019t load the visitor numbers", errText(st.e), '<button type="button" class="btn primary" data-retry="visitors">Try again</button>');
+      return;
+    }
+    var s = st.d || {}, n = R.days, daily = s.daily || [];
+    $("#vStamp").textContent = "Last " + n + " days, today included. Updated " + DTF.format(v.at || new Date()) + ". Days are UTC.";
+    var note = '<p class="vnote">How to read this: visitors are counted without cookies or IP addresses, using a code that changes every day, so someone who visits on two days counts twice in a longer range. Page views are every page opened. Your own visits count too. Nothing is counted for the admin pages.</p>';
+    if (!s.any_data) {
+      body.innerHTML = stateBox("", "No visits recorded yet", "Nothing has been counted so far. Check that step5.sql was run and the rps-visits Worker is deployed (SUPABASE_SETUP.txt, Step 5), then open the public site in a normal window (not from localhost). The first visit shows up here within a few seconds; press Refresh.") + note;
+      return;
+    }
+    var kpis = '<h2 class="sr-only">Key numbers for the last ' + n + " days</h2>" + '<dl class="kpis vkpis">' +
+      card("Unique visitors", num(s.unique_visitors), "each day\u2019s visitors added up") +
+      card("Page views", num(s.page_views), "pages opened") +
+      card("Views per visitor", NF2.format(Number(s.views_per_visitor) || 0), "page views \u00f7 visitors") +
+      card("Visitors today", num(s.today_visitors), "so far today (UTC)") + "</dl>";
+    var chart = '<section class="panel chart-panel" aria-labelledby="h-vchart"><h2 id="h-vchart" class="panel-title">Visitors and page views per day, last ' + n + " days</h2>" + visitorChart(daily, n) + "</section>";
+
+    var pages = R.pages.ok ? (R.pages.d || []) : null, refs = R.refs.ok ? (R.refs.d || []) : null, devs = R.devs.ok ? (R.devs.d || []) : null, ctry = R.ctry.ok ? (R.ctry.d || []) : null;
+    function panel(id, title, sub, inner) { return '<section class="panel" aria-labelledby="' + id + '"><h2 id="' + id + '" class="panel-title">' + esc(title) + '</h2><p class="panel-sub">' + sub + "</p>" + inner + "</section>"; }
+    var none = function (t) { return '<p class="muted vnone">' + esc(t) + "</p>"; };
+    var pagesHTML = !R.pages.ok ? vPanelError(R.pages, "the top pages") : !pages.length ? none("No page views in this period.") : (function () {
+      var max = Math.max.apply(null, pages.map(function (r) { return Number(r.views); }));
+      return vTable("Most viewed pages in the last " + n + " days", "Page", pages.map(function (r) {
+        return '<tr><th scope="row">' + pageCell(r) + bar(Number(r.views), max) + '</th><td class="num">' + num(r.views) + '</td><td class="num">' + num(r.visitors) + "</td></tr>";
+      }).join(""));
+    })();
+    var refsHTML = !R.refs.ok ? vPanelError(R.refs, "the referrers") : !refs.length ? none("No page views in this period.") : (function () {
+      var max = Math.max.apply(null, refs.map(function (r) { return Number(r.views); }));
+      return vTable("Where visitors came from in the last " + n + " days", "Source", refs.map(function (r) {
+        return '<tr><th scope="row">' + (r.referrer_domain === "direct" ? 'Direct, or no referrer <span class="vsub">typed, bookmark, app or private</span>' : esc(r.referrer_domain)) + bar(Number(r.views), max) + '</th><td class="num">' + num(r.views) + '</td><td class="num">' + num(r.visitors) + "</td></tr>";
+      }).join(""));
+    })();
+    var devsHTML = !R.devs.ok ? vPanelError(R.devs, "the device split") : !devs.length ? none("No page views in this period.") : (function () {
+      var total = devs.reduce(function (a, r) { return a + Number(r.views); }, 0);
+      return vTable("Page views by device type in the last " + n + " days", "Device", devs.map(function (r) {
+        var pct = total ? Number(r.views) * 100 / total : 0;
+        return '<tr><th scope="row">' + esc(DEVICE_NAMES[r.device] || r.device) + bar(pct, 100) + '</th><td class="num">' + (Math.round(pct * 10) / 10) + '%</td><td class="num">' + num(r.views) + '</td><td class="num">' + num(r.visitors) + "</td></tr>";
+      }).join(""), true);
+    })();
+    var ctryHTML = !R.ctry.ok ? vPanelError(R.ctry, "the countries") : countrySection(ctry, R.world, n);
+    var grid = '<div class="two-col vgrid">' +
+      panel("h-vpages", "Top posts and pages", "The ten most viewed. Post titles come from the site\u2019s posts.", pagesHTML) +
+      panel("h-vrefs", "Top referrers", "The website each visit came from (its domain only).", refsHTML) +
+      panel("h-vdevs", "Devices", "Phone, tablet or computer, guessed from the browser; the browser text itself is never saved.", devsHTML) + "</div>";
+    var world = '<section class="panel vmap-panel" aria-labelledby="h-vctry"><h2 id="h-vctry" class="panel-title">Visitors by country</h2>' +
+      '<p class="panel-sub">Where visitors connected from, last ' + n + ' days. The country comes from the network edge; the address itself is never stored.</p>' + ctryHTML + "</section>";
+    body.innerHTML = kpis + chart + world + grid + note;
+  }
+
+  /* World map (data/world-map.json: Natural Earth outlines pre-converted to SVG paths by tools/build-world-map.mjs; no library, no CDN) */
+  var worldReq = null;
+  function loadWorld() {
+    if (!worldReq) worldReq = fetch("../data/world-map.json").then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(function () { worldReq = null; return null; });
+    return worldReq;
+  }
+  function countrySection(rows, world, n) {
+    var v = S.v;
+    if (!rows.length) return '<p class="muted vnone">No country data yet. A country is recorded for each visit when the counting service can tell where the connection came from (it uses Cloudflare\u2019s country code). Nothing has arrived in this period, so there is no map. Everything else on this page works without it.</p>';
+    var total = rows.reduce(function (a, r) { return a + Number(r.visitors); }, 0);
+    rows = rows.slice().sort(function (a, b) { return Number(b.visitors) - Number(a.visitors) || Number(b.views) - Number(a.views) || (a.country < b.country ? -1 : 1); });
+    var max = Math.max.apply(null, rows.map(function (r) { return Number(r.visitors); }));
+    var by = {}; rows.forEach(function (r) { by[r.country] = r; });
+    function share(r) { return total ? Math.round(Number(r.visitors) * 1000 / total) / 10 : 0; }
+    function label(r) { return countryName(r.country) + ": " + plural(r.visitors, "visitor") + ", " + share(r) + "% of visitors with a known country"; }
+    /* Colour scale: 5 steps, evenly spaced on the square root of the count (so one big country does not wash out the rest). Step 1 = fewest, 5 = most. */
+    function step(v) { return Math.min(5, Math.max(1, Math.ceil(5 * Math.sqrt(v / max) - 1e-9))); }
+    var map = "", drawn = {};
+    if (world && world.c) {
+      var back = [], front = [], dots = [], SMALL = 200;      /* outlines under 200 px^2 (on the 1000 px wide map) also get a dot: Nepal, Belgium, Israel ... */
+      function dot(id, x, y, r) {
+        drawn[id] = 1;
+        dots.push('<span class="vdot s' + step(Number(r.visitors)) + '" data-c="' + esc(id) + '" tabindex="0" role="img" aria-label="' + esc(label(r)) + '" style="left:' + (x * 100 / world.w).toFixed(2) + "%;top:" + (y * 100 / world.h).toFixed(2) + '%"><i></i></span>');
+      }
+      world.c.forEach(function (c) {
+        var r = by[c.id];
+        if (!r) { back.push('<path class="vc" d="' + c.d + '"/>'); return; }
+        var s = step(Number(r.visitors));
+        if (c.a < SMALL) {      /* the dot is the keyboard / screen reader stop; the outline only colours the shape and shows the tip on hover */
+          front.push('<path class="vc has s' + s + '" d="' + c.d + '" data-c="' + esc(c.id) + '" data-l="' + esc(label(r)) + '" aria-hidden="true"/>');
+          dot(c.id, c.x, c.y, r);
+        } else {
+          drawn[c.id] = 1;
+          front.push('<path class="vc has s' + s + '" d="' + c.d + '" data-c="' + esc(c.id) + '" tabindex="0" role="img" aria-label="' + esc(label(r)) + '"/>');
+        }
+      });
+      (world.p || []).forEach(function (p) { if (by[p.id]) dot(p.id, p.x, p.y, by[p.id]); });      /* places too small to have an outline in the map data */
+      /* legend: one swatch per step that is actually used, with the range of visitor counts it stands for */
+      var leg = '<span class="vmap-step"><i class="vsw"></i>none</span>', lo = 1;
+      for (var k2 = 1; k2 <= 5; k2++) {
+        var hi = k2 === 5 ? max : Math.min(max, Math.floor(max * k2 * k2 / 25 + 1e-9));
+        if (hi >= lo) { leg += '<span class="vmap-step"><i class="vsw s' + k2 + '"></i>' + (lo === hi ? num(lo) : num(lo) + "\u2013" + num(hi)) + "</span>"; lo = hi + 1; }
+      }
+      map = '<div class="vmap" id="vMap"><svg viewBox="0 0 ' + world.w + " " + world.h + '" role="group" aria-label="World map shaded by number of visitors. Each shaded country can be focused; the table below lists the same numbers." focusable="false">' + back.join("") + front.join("") + "</svg>" + dots.join("") +
+        '<div class="vmap-tip" id="vMapTip" aria-hidden="true" hidden></div></div>' +
+        '<div class="vmap-legend" aria-hidden="true"><span class="vmap-lt">Visitors</span>' + leg + "</div>";
+    } else {
+      map = '<p class="muted vnone">The map could not be loaded, so only the table is shown.</p>';
+    }
+    var undrawn = rows.filter(function (r) { return world && world.c && !drawn[r.country]; });
+    var shown = v.allCtry ? rows : rows.slice(0, 10);
+    var tbl = '<div class="vt-wrap"><table class="vt vctry"><caption class="sr-only">Visitors by country in the last ' + n + " days, most visitors first. Share is of visitors whose country is known.</caption><thead><tr>" +
+      '<th scope="col" class="num">Rank</th><th scope="col">Country</th><th scope="col" class="num">Visitors</th><th scope="col" class="num">Share</th></tr></thead><tbody>' +
+      shown.map(function (r, i) {
+        return '<tr><td class="num">' + (i + 1) + '</td><th scope="row">' + esc(countryName(r.country)) + ' <span class="vsub">' + esc(r.country) + "</span>" + bar(Number(r.visitors), max) + '</th><td class="num">' + num(r.visitors) + '</td><td class="num">' + share(r) + "%</td></tr>";
+      }).join("") + "</tbody></table></div>" +
+      (rows.length > 10 ? '<button type="button" class="btn secondary sm vmore" id="vCtryAll" aria-expanded="' + (v.allCtry ? "true" : "false") + '">' + (v.allCtry ? "Show only the top 10" : "Show all " + num(rows.length) + " countries") + "</button>" : "") +
+      (undrawn.length ? '<p class="vnote">Too small to draw on this map: ' + esc(undrawn.map(function (r) { return countryName(r.country) + " (" + r.visitors + ")"; }).join(", ")) + ".</p>" : "");
+    return map + tbl;
+  }
+  function tipFor(path) {
+    var tip = $("#vMapTip"), box = $("#vMap");
+    if (!tip || !box) return;
+    var lab = path.getAttribute("aria-label") || path.getAttribute("data-l") || "";
+    tip.textContent = lab.replace(/, \d+(\.\d)?% of visitors with a known country$/, " (" + (/(\d+(?:\.\d)?)%/.exec(lab) || [0, ""])[1] + "%)");
+    tip.hidden = false;
+    return { tip: tip, box: box };
+  }
+  function placeTip(t, x, y) {
+    var b = t.box.getBoundingClientRect(), w = t.tip.offsetWidth;
+    t.tip.style.left = Math.min(Math.max(x - b.left, w / 2 + 4), b.width - w / 2 - 4) + "px";
+    t.tip.style.top = Math.max(y - b.top, 34) + "px";
+  }
+  function hideTip() { var tip = $("#vMapTip"); if (tip) tip.hidden = true; }
+  document.addEventListener("mouseover", function (e) { var p = e.target.closest && e.target.closest("#vMap [data-c]"); if (p) { var t = tipFor(p); if (t) placeTip(t, e.clientX, e.clientY); } });
+  document.addEventListener("mousemove", function (e) { var p = e.target.closest && e.target.closest("#vMap [data-c]"); var tip = $("#vMapTip"); if (p && tip && !tip.hidden) placeTip({ tip: tip, box: $("#vMap") }, e.clientX, e.clientY); });
+  document.addEventListener("mouseout", function (e) { if (e.target.closest && e.target.closest("#vMap [data-c]")) hideTip(); });
+  document.addEventListener("focusin", function (e) {
+    var p = e.target.closest && e.target.closest("#vMap [data-c]");
+    if (!p) return;
+    var t = tipFor(p), r = p.getBoundingClientRect();
+    if (t) placeTip(t, r.left + r.width / 2, r.top + r.height / 2);
+  });
+  document.addEventListener("focusout", function (e) { if (e.target.closest && e.target.closest("#vMap [data-c]")) hideTip(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") hideTip(); });
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("#vCtryAll");
+    if (!b) return;
+    S.v.allCtry = !S.v.allCtry; paintVisitors();
+    var nb = $("#vCtryAll"); if (nb) nb.focus();
+  });
+  function visitorChart(daily, n) {
+    if (!daily.length) return '<p class="muted">No data yet.</p>';
+    var W = 600, H = 140, P = 6, len = daily.length;
+    var maxV = Math.max.apply(null, daily.map(function (d) { return d.visitors; })), maxP = Math.max.apply(null, daily.map(function (d) { return d.views; })), top = Math.max(maxP, 1);
+    var totalV = daily.reduce(function (a, d) { return a + d.visitors; }, 0), totalP = daily.reduce(function (a, d) { return a + d.views; }, 0);
+    var best = daily.reduce(function (b, d) { return d.visitors > b.visitors ? d : b; }, daily[0]);
+    function X(i) { return P + i * (W - 2 * P) / (len - 1 || 1); }
+    function Y(val) { return H - P - (val / top) * (H - 2 * P); }
+    function path(key) { return "M" + daily.map(function (d, i) { return X(i).toFixed(1) + "," + Y(d[key]).toFixed(1); }).join(" L"); }
+    var lineV = path("visitors"), lineP = path("views");
+    var area = lineV + " L" + X(len - 1).toFixed(1) + "," + (H - P) + " L" + X(0).toFixed(1) + "," + (H - P) + " Z";
+    var hot = daily.map(function (d, i) {
+      var w = (W - 2 * P) / (len - 1 || 1);
+      return '<rect class="spark-hit" x="' + (X(i) - w / 2).toFixed(1) + '" y="0" width="' + w.toFixed(1) + '" height="' + H + '"><title>' + esc(dayLabel(d.day) + ": " + plural(d.visitors, "visitor") + ", " + plural(d.views, "page view")) + "</title></rect>";
+    }).join("");
+    var summary = totalP
+      ? "Last " + n + " days: " + plural(totalV, "visitor") + " (each day\u2019s visitors added up) and " + plural(totalP, "page view") + ". Busiest day " + dayLabel(best.day) + " with " + plural(best.visitors, "visitor") + ". Today " + plural(daily[len - 1].visitors, "visitor") + "."
+      : "No visits were recorded in the last " + n + " days.";
+    return '<p class="chart-sum" id="vChartSum">' + esc(summary) + "</p>" +
+      '<ul class="vlegend"><li><svg width="26" height="10" viewBox="0 0 26 10" aria-hidden="true" focusable="false"><path class="spark-line" d="M1 5 H25"/></svg>Unique visitors (filled line)</li>' +
+      '<li><svg width="26" height="10" viewBox="0 0 26 10" aria-hidden="true" focusable="false"><path class="spark-line is-alt" d="M1 5 H25"/></svg>Page views (dashed line)</li></ul>' +
+      '<svg class="spark vspark-big" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none" role="img" aria-labelledby="vChartSum" focusable="false">' +
+      '<line class="spark-base" x1="' + P + '" y1="' + (H - P) + '" x2="' + (W - P) + '" y2="' + (H - P) + '"/>' +
+      '<path class="spark-area" d="' + area + '"/><path class="spark-line is-alt" d="' + lineP + '"/><path class="spark-line" d="' + lineV + '"/>' + hot + "</svg>" +
+      '<div class="chart-axis" aria-hidden="true"><span>' + esc(dayLabel(daily[0].day)) + "</span><span>peak " + num(maxP) + " views a day</span><span>" + esc(dayLabel(daily[len - 1].day)) + "</span></div>" +
+      '<details class="chart-data"><summary>Show the numbers as a table</summary><div class="tbl-wrap small"><table class="vt"><caption class="sr-only">Visitors and page views per day, last ' + n + ' days, newest first</caption><thead><tr><th scope="col">Day (UTC)</th><th scope="col" class="num">Visitors</th><th scope="col" class="num">Page views</th></tr></thead><tbody>' +
+      daily.slice().reverse().map(function (d) { return '<tr><th scope="row">' + esc(dayLabel(d.day)) + '</th><td class="num">' + num(d.visitors) + '</td><td class="num">' + num(d.views) + "</td></tr>"; }).join("") + "</tbody></table></div></details>";
+  }
+  $$('#vRange input[name="vr"]').forEach(function (r) {
+    r.addEventListener("change", function () { if (!r.checked) return; S.v.days = Number(r.value) || 30; loadVisitors(); });
+  });
+  $("#refreshVis").addEventListener("click", function () { loadVisitors({ keep: true }); loadVisitorCard(); });
 
   /* ---------- theme ---------- */
   function paintTheme() {

@@ -318,7 +318,7 @@
 
   "privacy.title": "Informativa sulla privacy · r/PranjalSapkota",
   "privacy.h1": "Informativa sulla privacy",
-  "privacy.updated": "Breve e chiara. Ultimo aggiornamento: dicembre 2026 (aggiunte le notifiche).",
+  "privacy.updated": "Breve e chiara. Ultimo aggiornamento: dicembre 2026 (aggiunto il conteggio anonimo delle visite).",
   "privacy.intro": "Non ti serve mai un account per leggere questo sito. Un account serve solo per accedere con GitHub, avere una pagina di profilo, commentare e votare.",
   "privacy.hStored": "Cosa viene salvato quando accedi",
   "privacy.liGithub": "<strong>Dal tuo profilo GitHub:</strong> il tuo nome utente GitHub, il nome visualizzato e l'URL dell'avatar.",
@@ -333,6 +333,14 @@
   "privacy.why": "Per farti accedere senza un'altra password, per mostrare il tuo profilo, per associare commenti e voti alla persona giusta, contare il karma e tenere fuori lo spam (un account può pubblicare pochi commenti al minuto). Nulla viene venduto, condiviso a scopo pubblicitario o usato per tracciarti sul web.",
   "privacy.hWhere": "Dove sono i dati",
   "privacy.where": "Account e profili sono archiviati presso <a href=\"https://supabase.com/privacy\" target=\"_blank\" rel=\"noopener noreferrer\">Supabase</a>, un servizio di database in hosting. L'accesso passa da <a href=\"https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\" target=\"_blank\" rel=\"noopener noreferrer\">GitHub</a>, che gestisce la tua password. Il tuo browser conserva una sessione di accesso e alcune impostazioni di visualizzazione (tema, lingua, \"iscritto\") nella memoria locale del tuo dispositivo.",
+  "privacy.hVisits": "Conteggio delle visite (senza account)",
+  "privacy.visits": "Per sapere più o meno quante persone leggono questo sito, ogni visualizzazione di pagina viene contata in modo anonimo. Succede per tutti i visitatori, con o senza account, comprese le persone che hanno attivato «Do Not Track» o Global Privacy Control. Non vengono usati cookie.",
+  "privacy.liVisitStored": "<strong>Cosa viene salvato per una visualizzazione:</strong> il giorno, quale pagina era (senza parametri nell'indirizzo, tranne quale post è stato aperto), il sito da cui arrivi (solo il dominio, come google.com, oppure «direct»), un tipo di dispositivo approssimativo (telefono, tablet o computer), il tuo paese e un codice dall'aspetto casuale (un hash) descritto più sotto.",
+  "privacy.liVisitNot": "<strong>Cosa non viene mai salvato:</strong> il tuo indirizzo IP, il testo completo dello user-agent del browser, i cookie o qualsiasi ID conservato nel browser. Nulla collega le visite di un giorno a quelle del giorno dopo.",
+  "privacy.liVisitHash": "<strong>Come si contano i «visitatori unici»:</strong> il tuo indirizzo IP e i dati del browser vengono mescolati con un salt casuale segreto che viene sostituito ogni giorno (UTC), cancellando il precedente, e poi passati attraverso un hash a senso unico (SHA-256, lo stesso approccio di Plausible Analytics). Viene conservato solo l'hash: non può essere riconvertito nel tuo IP e non può essere collegato all'hash di un altro giorno. L'indirizzo IP è usato in memoria per quel solo calcolo e non viene salvato.",
+  "privacy.liVisitWhere": "<strong>Chi conta e dove:</strong> il conteggio è fatto da un piccolo Cloudflare Worker, o al margine della rete quando viene richiesta una pagina o, come alternativa, tramite un piccolo messaggio inviato dalla pagina (solo l'indirizzo della pagina e il sito da cui arrivi). Il tuo paese viene fornito da Cloudflare in base alla connessione. Solo il moderatore vede i totali, negli strumenti di moderazione.",
+  "privacy.liVisitKeep": "<strong>Per quanto tempo:</strong> le righe delle visite vengono cancellate dopo circa 13 mesi. Le pagine di amministrazione non vengono mai contate.",
+  "privacy.visitsHosts": "Come qualsiasi host, GitHub Pages, Cloudflare e Supabase possono tenere propri log tecnici di breve durata (che includono indirizzi IP). Sono esterni a questo conteggio e non li uso.",
   "privacy.hDelete": "Elimina i tuoi dati",
   "privacy.delete": "Scrivi ai <a data-email href=\"mailto:\">moderatori</a> oppure usa <button type=\"button\" class=\"link-btn\" data-open=\"contact\">Scrivi ai moderatori</button>, dall'indirizzo del tuo account GitHub o con il tuo nome utente GitHub. Il tuo account e profilo, e i tuoi commenti e voti, saranno eliminati (questo rimuove anche le risposte che altri hanno scritto sotto i tuoi commenti; se preferisci, chiedi ai moderatori di rimuovere solo il commento). Puoi anche uscire in qualsiasi momento e revocare l'accesso di questo sito da GitHub → Settings → Applications."
 }

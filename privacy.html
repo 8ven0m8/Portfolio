@@ -71,6 +71,17 @@
               <h2 data-i18n="privacy.hWhere">Where it lives</h2>
               <p data-i18n-html="privacy.where">Accounts and profiles are stored with <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">Supabase</a>, a hosted database service. Logging in goes through <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub</a>, which handles your password. Your browser keeps a login session and a few display settings (theme, "joined") in its local storage on your own device.</p>
 
+              <h2 data-i18n="privacy.hVisits">Counting visits (no account needed)</h2>
+              <p data-i18n="privacy.visits">To see roughly how many people read this site, each page view is counted anonymously. This happens for every visitor, with or without an account, including people who have Do Not Track or Global Privacy Control switched on. No cookies are used.</p>
+              <ul>
+                <li data-i18n-html="privacy.liVisitStored"><strong>What is stored for a page view:</strong> the day, which page it was (without any query string, except which post was opened), the website you came from (its domain only, like google.com, or "direct"), a rough device type (phone, tablet or computer), your country, and a random-looking code (a hash) described below.</li>
+                <li data-i18n-html="privacy.liVisitNot"><strong>What is never stored:</strong> your IP address, your browser's full user-agent text, cookies, or any ID kept in your browser. Nothing links one day's visits to the next.</li>
+                <li data-i18n-html="privacy.liVisitHash"><strong>How "unique visitors" are counted:</strong> your IP address and browser details are mixed with a secret random salt that is replaced every day (UTC) and the old one deleted, then run through a one-way hash (SHA-256, the same approach as Plausible Analytics). Only that hash is kept, so it cannot be turned back into your IP address and cannot be matched with the hash from another day. The IP address is used in memory for that one calculation and is not saved.</li>
+                <li data-i18n-html="privacy.liVisitWhere"><strong>Who counts, and where:</strong> a small Cloudflare Worker does the counting, either at the edge of the network when a page is requested or, as a fallback, from one small message the page sends (only the page address and the website you came from). Your country is provided by Cloudflare from the connection. Only the moderator can see the totals, in the Mod tools.</li>
+                <li data-i18n-html="privacy.liVisitKeep"><strong>How long:</strong> visit rows are deleted after about 13 months. The admin pages are never counted.</li>
+              </ul>
+              <p data-i18n="privacy.visitsHosts">Like any host, GitHub Pages, Cloudflare and Supabase may also keep their own short-lived technical logs (which include IP addresses). Those are outside this counting and I do not use them.</p>
+
               <h2 data-i18n="privacy.hDelete">Delete your data</h2>
               <p data-i18n-html="privacy.delete">Email <a data-email href="mailto:">the mods</a> or use <button type="button" class="link-btn" data-open="contact">Message the mods</button>, from the address on your GitHub account or with your GitHub username. Your account and profile, and your comments and votes, will be deleted (this also removes replies other people wrote under your comments; ask the mods to remove just the comment instead if you prefer). You can also log out at any time, and remove this site's access under GitHub &rarr; Settings &rarr; Applications.</p>
             </article>
@@ -85,6 +96,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="js/supabase-config.js"></script>
+  <script src="js/v.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/data.js"></script>
   <script src="js/app.js"></script>

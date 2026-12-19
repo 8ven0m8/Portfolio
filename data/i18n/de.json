@@ -319,7 +319,7 @@
 
   "privacy.title": "Datenschutzhinweis · r/PranjalSapkota",
   "privacy.h1": "Datenschutzhinweis",
-  "privacy.updated": "Kurz und verständlich. Zuletzt aktualisiert im Dezember 2026 (Benachrichtigungen hinzugefügt).",
+  "privacy.updated": "Kurz und verständlich. Zuletzt aktualisiert im Dezember 2026 (anonyme Besuchszählung hinzugefügt).",
   "privacy.intro": "Um diese Website zu lesen, brauchst du nie ein Konto. Ein Konto dient nur dazu, sich mit GitHub anzumelden, eine Profilseite zu haben, zu kommentieren und abzustimmen.",
   "privacy.hStored": "Was beim Anmelden gespeichert wird",
   "privacy.liGithub": "<strong>Aus deinem GitHub-Profil:</strong> dein GitHub-Benutzername, Anzeigename und die Avatar-URL.",
@@ -334,6 +334,14 @@
   "privacy.why": "Damit du dich ohne weiteres Passwort anmelden kannst, um dein Profil zu zeigen, Kommentare und Stimmen der richtigen Person zuzuordnen, Karma zu zählen und Spam fernzuhalten (ein Konto kann nur wenige Kommentare pro Minute schreiben). Nichts wird verkauft, für Werbung weitergegeben oder zum Verfolgen im Web verwendet.",
   "privacy.hWhere": "Wo die Daten liegen",
   "privacy.where": "Konten und Profile werden bei <a href=\"https://supabase.com/privacy\" target=\"_blank\" rel=\"noopener noreferrer\">Supabase</a> gespeichert, einem gehosteten Datenbankdienst. Die Anmeldung läuft über <a href=\"https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\" target=\"_blank\" rel=\"noopener noreferrer\">GitHub</a>, das dein Passwort verwaltet. Dein Browser speichert eine Anmeldesitzung und einige Anzeigeeinstellungen (Design, Sprache, \"beigetreten\") im lokalen Speicher auf deinem eigenen Gerät.",
+  "privacy.hVisits": "Besuche zählen (ohne Konto)",
+  "privacy.visits": "Damit ich ungefähr weiß, wie viele Menschen diese Seite lesen, wird jeder Seitenaufruf anonym gezählt. Das gilt für alle Besucher, mit oder ohne Konto, auch für Menschen, die „Do Not Track“ oder „Global Privacy Control“ aktiviert haben. Es werden keine Cookies verwendet.",
+  "privacy.liVisitStored": "<strong>Was pro Seitenaufruf gespeichert wird:</strong> der Tag, die aufgerufene Seite (ohne Query-String, außer welcher Beitrag geöffnet wurde), die Website, von der du kommst (nur deren Domain, z. B. google.com, oder „direct“), eine grobe Geräteart (Handy, Tablet oder Computer), dein Land und ein zufällig wirkender Code (ein Hash), der unten erklärt wird.",
+  "privacy.liVisitNot": "<strong>Was nie gespeichert wird:</strong> deine IP-Adresse, der vollständige User-Agent-Text deines Browsers, Cookies oder irgendeine im Browser abgelegte ID. Nichts verknüpft die Besuche eines Tages mit denen des nächsten.",
+  "privacy.liVisitHash": "<strong>Wie „eindeutige Besucher“ gezählt werden:</strong> Deine IP-Adresse und Browserdaten werden mit einem geheimen, zufälligen Salt vermischt, der jeden Tag (UTC) ersetzt wird, wobei der alte gelöscht wird, und dann durch einen Einweg-Hash (SHA-256, derselbe Ansatz wie bei Plausible Analytics) geschickt. Nur dieser Hash wird gespeichert; er lässt sich nicht in deine IP-Adresse zurückrechnen und nicht mit dem Hash eines anderen Tages abgleichen. Die IP-Adresse wird nur für diese eine Berechnung im Arbeitsspeicher verwendet und nicht gespeichert.",
+  "privacy.liVisitWhere": "<strong>Wer zählt und wo:</strong> Gezählt wird von einem kleinen Cloudflare Worker, entweder am Rand des Netzwerks, wenn eine Seite angefordert wird, oder ersatzweise über eine kleine Nachricht, die die Seite sendet (nur die Seitenadresse und die Website, von der du kommst). Dein Land liefert Cloudflare aus der Verbindung. Die Summen sieht nur der Moderator in den Mod-Tools.",
+  "privacy.liVisitKeep": "<strong>Wie lange:</strong> Besuchszeilen werden nach etwa 13 Monaten gelöscht. Die Admin-Seiten werden nie mitgezählt.",
+  "privacy.visitsHosts": "Wie jeder Hoster führen GitHub Pages, Cloudflare und Supabase möglicherweise eigene kurzlebige technische Protokolle (die IP-Adressen enthalten). Sie liegen außerhalb dieser Zählung, und ich nutze sie nicht.",
   "privacy.hDelete": "Deine Daten löschen",
   "privacy.delete": "Schreib den <a data-email href=\"mailto:\">Moderatoren</a> eine E-Mail oder nutze <button type=\"button\" class=\"link-btn\" data-open=\"contact\">Moderatoren kontaktieren</button>, von der Adresse deines GitHub-Kontos oder mit deinem GitHub-Benutzernamen. Dein Konto und Profil sowie deine Kommentare und Stimmen werden gelöscht (dadurch verschwinden auch Antworten, die andere unter deinen Kommentaren geschrieben haben; bitte die Moderatoren stattdessen, nur den Kommentar zu entfernen, wenn du das lieber möchtest). Du kannst dich jederzeit abmelden und den Zugriff dieser Website unter GitHub → Settings → Applications entfernen."
 }

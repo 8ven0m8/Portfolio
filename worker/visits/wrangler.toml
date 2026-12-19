@@ -1,0 +1,19 @@
+# Cloudflare Worker that counts visits for r/PranjalSapkota (see ../../SUPABASE_SETUP.txt, "Step 5" and "Step 5b").
+# Nothing secret in this file. The one secret is set with:  npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+name = "rps-visits"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+workers_dev = true          # https://rps-visits.<your-account>.workers.dev : the address of the JavaScript fallback (js/supabase-config.js VISIT_URL)
+
+[vars]
+SUPABASE_URL = "https://uhvwvocnhgsquvhyuryw.supabase.co"
+ALLOWED_ORIGIN = "https://pranjalsapkota.com.np"
+ALLOW_LOCALHOST = "0"                 # "1" only while testing against http://localhost:8000
+RESPECT_PRIVACY_SIGNALS = "false"     # "false": requests with DNT: 1 or Sec-GPC: 1 are counted like all others (still anonymous). "true": they are NOT counted.
+
+# PRIMARY MODE (Step 5b): uncomment AFTER pranjalsapkota.com.np is active on Cloudflare (its DNS records proxied, orange cloud), then `npx wrangler deploy`.
+# Deploying with these lines before the domain is on your Cloudflare account fails, which is why they are commented out.
+# routes = [
+#   { pattern = "pranjalsapkota.com.np/*", zone_name = "pranjalsapkota.com.np" },
+#   { pattern = "www.pranjalsapkota.com.np/*", zone_name = "pranjalsapkota.com.np" },
+# ]

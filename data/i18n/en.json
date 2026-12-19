@@ -314,7 +314,7 @@
 
   "privacy.title": "Privacy note · r/PranjalSapkota",
   "privacy.h1": "Privacy note",
-  "privacy.updated": "Short and plain. Last updated December 2026 (notifications added).",
+  "privacy.updated": "Short and plain. Last updated December 2026 (anonymous visit counting added).",
   "privacy.intro": "You never need an account to read this site. An account is only for logging in with GitHub, having a profile page, commenting and voting.",
   "privacy.hStored": "What is stored when you log in",
   "privacy.liGithub": "<strong>From your GitHub profile:</strong> your GitHub username, display name and avatar URL.",
@@ -329,6 +329,14 @@
   "privacy.why": "To let you log in without another password, to show your profile, and to attach comments and votes to the right person, count karma and keep spam out (an account can post a few comments a minute). Nothing is sold, shared for advertising or used to track you around the web.",
   "privacy.hWhere": "Where it lives",
   "privacy.where": "Accounts and profiles are stored with <a href=\"https://supabase.com/privacy\" target=\"_blank\" rel=\"noopener noreferrer\">Supabase</a>, a hosted database service. Logging in goes through <a href=\"https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\" target=\"_blank\" rel=\"noopener noreferrer\">GitHub</a>, which handles your password. Your browser keeps a login session and a few display settings (theme, language, \"joined\") in its local storage on your own device.",
+  "privacy.hVisits": "Counting visits (no account needed)",
+  "privacy.visits": "To see roughly how many people read this site, each page view is counted anonymously. This happens for every visitor, with or without an account, including people who have Do Not Track or Global Privacy Control switched on. No cookies are used.",
+  "privacy.liVisitStored": "<strong>What is stored for a page view:</strong> the day, which page it was (without any query string, except which post was opened), the website you came from (its domain only, like google.com, or \"direct\"), a rough device type (phone, tablet or computer), your country, and a random-looking code (a hash) described below.",
+  "privacy.liVisitNot": "<strong>What is never stored:</strong> your IP address, your browser's full user-agent text, cookies, or any ID kept in your browser. Nothing links one day's visits to the next.",
+  "privacy.liVisitHash": "<strong>How \"unique visitors\" are counted:</strong> your IP address and browser details are mixed with a secret random salt that is replaced every day (UTC) and the old one deleted, then run through a one-way hash (SHA-256, the same approach as Plausible Analytics). Only that hash is kept, so it cannot be turned back into your IP address and cannot be matched with the hash from another day. The IP address is used in memory for that one calculation and is not saved.",
+  "privacy.liVisitWhere": "<strong>Who counts, and where:</strong> a small Cloudflare Worker does the counting, either at the edge of the network when a page is requested or, as a fallback, from one small message the page sends (only the page address and the website you came from). Your country is provided by Cloudflare from the connection. Only the moderator can see the totals, in the Mod tools.",
+  "privacy.liVisitKeep": "<strong>How long:</strong> visit rows are deleted after about 13 months. The admin pages are never counted.",
+  "privacy.visitsHosts": "Like any host, GitHub Pages, Cloudflare and Supabase may also keep their own short-lived technical logs (which include IP addresses). Those are outside this counting and I do not use them.",
   "privacy.hDelete": "Delete your data",
   "privacy.delete": "Email <a data-email href=\"mailto:\">the mods</a> or use <button type=\"button\" class=\"link-btn\" data-open=\"contact\">Message the mods</button>, from the address on your GitHub account or with your GitHub username. Your account and profile, and your comments and votes, will be deleted (this also removes replies other people wrote under your comments; ask the mods to remove just the comment instead if you prefer). You can also log out at any time, and remove this site's access under GitHub → Settings → Applications."
 }

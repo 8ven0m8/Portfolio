@@ -69,6 +69,7 @@
           <li><a href="#comments" data-view="comments"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20.5l1.3-4.4A8 8 0 1 1 21 12z"/></svg><span>Comments</span></a></li>
           <li><a href="#users" data-view="users"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Users</span></a></li>
           <li><a href="#activity" data-view="activity"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Activity</span></a></li>
+          <li><a href="#visitors" data-view="visitors"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Visitors</span></a></li>
         </ul>
       </nav>
 
@@ -82,6 +83,10 @@
           <p class="view-sub" id="statsStamp" role="status">Loading the numbers…</p>
           <h2 class="sr-only">Key numbers</h2>
           <dl class="kpis" id="statCards" aria-busy="true"></dl>
+          <section class="panel vcard" aria-labelledby="h-vcard">
+            <h2 id="h-vcard" class="panel-title">Visitors (7d)</h2>
+            <div id="visCard" class="vcard-body" aria-busy="true"></div>
+          </section>
           <section class="panel chart-panel" aria-labelledby="h-chart">
             <h2 id="h-chart" class="panel-title">Comments per day, last 30 days</h2>
             <figure class="chart" id="chart"></figure>
@@ -163,6 +168,24 @@
               <div id="actSignups" aria-busy="true"></div>
             </section>
           </div>
+        </section>
+
+        <!-- ============ Visitors (needs step5.sql + the track Edge Function) ============ -->
+        <section class="view" id="view-visitors" aria-labelledby="h-visitors" data-title="Visitors" hidden>
+          <div class="view-head">
+            <h1 id="h-visitors" tabindex="-1">Visitors</h1>
+            <button type="button" class="btn secondary" id="refreshVis"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 11A8 8 0 0 0 5.6 6.4L4 8M4 4v4h4M4 13a8 8 0 0 0 14.4 4.6L20 16M20 20v-4h-4"/></svg><span>Refresh</span></button>
+          </div>
+          <div class="toolbar vtoolbar">
+            <fieldset class="seg" id="vRange">
+              <legend>Date range</legend>
+              <label><input type="radio" name="vr" value="7"><span>7 days</span></label>
+              <label><input type="radio" name="vr" value="30" checked><span>30 days</span></label>
+              <label><input type="radio" name="vr" value="90"><span>90 days</span></label>
+            </fieldset>
+          </div>
+          <p class="view-sub" id="vStamp" role="status" aria-live="polite">Loading the visitor numbers…</p>
+          <div id="vBody" aria-busy="true"></div>
         </section>
       </div>
     </div>
