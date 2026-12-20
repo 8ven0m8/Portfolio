@@ -711,19 +711,24 @@
   function railLink(icon, label, href, extra) {
     return '<a class="nav-item" href="' + href + '"' + (extra || "") + ">" + ico(icon, 20) + "<span>" + label + "</span></a>";
   }
+  /* Visual-only rail row (no link, no action), e.g. Start a community / Manage Communities. */
+  function railBtn(icon, label) {
+    return '<button type="button" class="nav-item">' + ico(icon, 20) + "<span>" + label + "</span></button>";
+  }
   function renderRail() {
     var subs = window.SUBREDDITS || [];
     var h = '<div class="rail-inner">' +
       '<a class="nav-item" href="index.html" data-nav="home">' + ico("home", 20) + "<span>" + TH("nav.home") + "</span></a>" +
-      '<button type="button" class="nav-item" data-fake="nav.popular">' + ico("popular", 20) + "<span>" + TH("nav.popular") + "</span></button>" +
-      '<button type="button" class="nav-item" data-fake="nav.news">' + ico("news", 20) + "<span>" + TH("nav.news") + "</span></button>" +
-      '<button type="button" class="nav-item" data-fake="nav.explore">' + ico("explore", 20) + "<span>" + TH("nav.explore") + "</span></button>" +
-      '<button type="button" class="nav-item" data-fake="nav.startCommunity">' + ico("plus", 20) + "<span>" + TH("nav.startCommunity") + "</span></button>" +
+      /* Official reddit.com pages: real same-tab links (no target attribute), like the subreddit rows. */
+      railLink("popular", TH("nav.popular"), "https://www.reddit.com/r/popular/") +
+      railLink("news", TH("nav.news"), "https://www.reddit.com/news/") +
+      railLink("explore", TH("nav.explore"), "https://www.reddit.com/explore/") +
+      railBtn("plus", TH("nav.startCommunity")) +
       '<hr class="rail-sep">' +
       '<div class="rail-recent" hidden><details class="rail-sec" open><summary><span>' + TH("rail.recent") + "</span>" + ico("chevron", 16) + "</summary>" +
       '<div class="recent-list"></div></details><hr class="rail-sep"></div>' +
       '<details class="rail-sec" open><summary><span>' + TH("rail.communities") + "</span>" + ico("chevron", 16) + "</summary>" +
-      '<button type="button" class="nav-item" data-fake="nav.manageCommunities">' + ico("settings", 20) + "<span>" + TH("nav.manageCommunities") + "</span></button>";
+      railBtn("settings", TH("nav.manageCommunities"));
     /* Real programming subreddits (data/subreddits.json). Plain same-tab links to reddit.com: no target attribute. The star is a sibling button (not nested in the link), visual only. */
     subs.forEach(function (s) { h += subRowHtml(s, true); });
     h += "</details><hr class=\"rail-sep\">" +
@@ -737,9 +742,6 @@
       '<p class="rail-foot">r/PranjalSapkota &middot; ' + TH("footer.location") + "<br>&copy; 2026 Pranjal Sapkota<br><a href=\"privacy.html\">" + TH("footer.privacy") + "</a></p></div>";
     $("#rail").innerHTML = h;
 
-    $$("[data-fake]", $("#rail")).forEach(function (b) {
-      b.addEventListener("click", function () { toast(T("toast.justForShow", { name: T(b.getAttribute("data-fake")) })); });
-    });
     renderRecent();
     /* One delegated listener for COMMUNITIES and RECENT rows: record first, then let the link navigate. */
     $("#rail").addEventListener("click", function (e) {
@@ -781,7 +783,7 @@
     menu.addEventListener("click", function () { setOpen(!document.body.classList.contains("rail-open")); });
     $("#railOverlay").addEventListener("click", function () { setOpen(false); });
     $("#rail").addEventListener("click", function (e) {
-      if (e.target.closest("a, [data-open], [data-fake]")) setOpen(false);
+      if (e.target.closest("a, [data-open]")) setOpen(false);
     });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && document.body.classList.contains("rail-open")) { setOpen(false); menu.focus(); }

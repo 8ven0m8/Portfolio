@@ -127,7 +127,6 @@
   "toast.signUpClosed": "साइन-अप अहिलेसम्म खुलेको छैन।",
   "toast.loggedOut": "लग आउट भयो",
   "toast.logoutFailed": "लग आउट गर्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।",
-  "toast.justForShow": "यहाँ {name} देखाउनका लागि मात्र हो।",
   "toast.loggedIn": "{name} को रूपमा लग इन भयो",
   "toast.you": "तपाईं",
   "toast.loginFailed": "लग इन पूरा भएन: {reason}",

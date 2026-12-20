@@ -5,7 +5,6 @@
     "join.join: 'Rejoindre' / join.joined: 'Membre' (Reddit FR uses 'Rejoindre' / 'Membre').",
     "comment.ban / unban: 'Bannir l'utilisateur' / 'Débannir l'utilisateur'.",
     "flair.*: 'flair' kept as a noun in feed.* strings (French Reddit users say 'flair').",
-    "toast.justForShow: «{name}» est juste là pour la forme.",
     "privacy.*: whole page translated by hand; read once before relying on it as a privacy statement."
   ],
 
@@ -123,7 +122,6 @@
   "toast.signUpClosed": "Les inscriptions ne sont pas encore ouvertes.",
   "toast.loggedOut": "Déconnecté",
   "toast.logoutFailed": "Impossible de se déconnecter. Veuillez réessayer.",
-  "toast.justForShow": "« {name} » est juste là pour la forme.",
   "toast.loggedIn": "Connecté en tant que {name}",
   "toast.you": "vous",
   "toast.loginFailed": "La connexion n'a pas abouti : {reason}",

@@ -124,7 +124,6 @@
   "toast.signUpClosed": "Die Registrierung ist noch nicht geöffnet.",
   "toast.loggedOut": "Abgemeldet",
   "toast.logoutFailed": "Abmelden fehlgeschlagen. Bitte versuche es erneut.",
-  "toast.justForShow": "„{name}“ ist hier nur Deko.",
   "toast.loggedIn": "Angemeldet als {name}",
   "toast.you": "du",
   "toast.loginFailed": "Anmeldung nicht abgeschlossen: {reason}",

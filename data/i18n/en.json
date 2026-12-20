@@ -115,7 +115,6 @@
   "toast.signUpClosed": "Sign-ups aren't open yet.",
   "toast.loggedOut": "Logged out",
   "toast.logoutFailed": "Couldn't log out. Please try again.",
-  "toast.justForShow": "{name} is just for show here.",
   "toast.loggedIn": "Logged in as {name}",
   "toast.you": "you",
   "toast.loginFailed": "Login didn't complete: {reason}",

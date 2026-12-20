@@ -123,7 +123,6 @@
   "toast.signUpClosed": "Le registrazioni non sono ancora aperte.",
   "toast.loggedOut": "Disconnesso",
   "toast.logoutFailed": "Impossibile uscire. Riprova.",
-  "toast.justForShow": "«{name}» qui è solo di facciata.",
   "toast.loggedIn": "Accesso effettuato come {name}",
   "toast.you": "tu",
   "toast.loginFailed": "Accesso non completato: {reason}",

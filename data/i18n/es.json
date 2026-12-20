@@ -124,7 +124,6 @@
   "toast.signUpClosed": "El registro todavía no está abierto.",
   "toast.loggedOut": "Sesión cerrada",
   "toast.logoutFailed": "No se pudo cerrar la sesión. Inténtalo de nuevo.",
-  "toast.justForShow": "«{name}» es solo de adorno aquí.",
   "toast.loggedIn": "Sesión iniciada como {name}",
   "toast.you": "tú",
   "toast.loginFailed": "El inicio de sesión no se completó: {reason}",

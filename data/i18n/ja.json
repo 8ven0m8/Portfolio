@@ -126,7 +126,6 @@
   "toast.signUpClosed": "新規登録はまだ受け付けていません。",
   "toast.loggedOut": "ログアウトしました",
   "toast.logoutFailed": "ログアウトできませんでした。もう一度お試しください。",
-  "toast.justForShow": "「{name}」はここでは飾りです。",
   "toast.loggedIn": "{name} としてログインしました",
   "toast.you": "あなた",
   "toast.loginFailed": "ログインが完了しませんでした：{reason}",
