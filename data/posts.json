@@ -30,7 +30,7 @@
           "url": "resume.pdf"
         }
       ],
-      "body": "\n<p>Hi, I'm Pranjal. I'm a computer science engineering student at VIT Vellore (B.Tech, 2023 to 2027), based in Kathmandu, Nepal. I build agentic AI systems and full-stack products.</p>\n<p><strong>Currently:</strong> Intern at Channakya Software.</p>\n<h3>What's in this sub</h3>\n<p>This subreddit is my portfolio. Every piece of work is a post, and the flair tells you what kind:</p>\n<ul>\n  <li><strong>Research</strong>: <a href=\"post.html?id=faultbench\">FaultBench-Industrial</a> and <a href=\"post.html?id=pathogen-cnn-vs-vit\">CNNs vs Vision Transformers on pathogen plates</a></li>\n  <li><strong>Project</strong>: <a href=\"post.html?id=fluxapply\">FluxApply</a>, the <a href=\"post.html?id=mcp-react-chatbot\">MCP ReAct chatbot</a>, <a href=\"post.html?id=smallllm\">SmallLLM</a> and <a href=\"post.html?id=credit-card-fraud\">Credit Card Fraud Detection</a></li>\n  <li><strong>Experience</strong>: <a href=\"post.html?id=vit-btech\">B.Tech at VIT</a> and <a href=\"post.html?id=independent-research\">independent research</a></li>\n  <li><strong>Certification</strong>: the <a href=\"post.html?id=quantum-ai-workshop\">Quantum AI workshop</a>, <a href=\"post.html?id=code-in-place\">Code in Place</a>, <a href=\"post.html?id=innovation-x\">INNOVATION-X</a> and the <a href=\"post.html?id=kaggle-certs\">Kaggle certs megathread</a></li>\n</ul>\n<h3>What I like working on</h3>\n<p>The whole pipeline, from a LangGraph node diagram on paper to a webhook firing in production. Outside coursework I've built LLM orchestration tools, deep learning systems, computer vision systems and reinforcement-learning simulations.</p>\n<h3>Housekeeping</h3>\n<p>Sort with Hot, New or Top, filter with the flair chips, or use the search box. The community rules are in the sidebar. For collaborations or questions, use <strong>Message the mods</strong>.</p>",
+      "body": "\n<p>Hi, I'm Pranjal. I'm a computer science engineering student at VIT Vellore (B.Tech, 2023 to 2027), based in Kathmandu, Nepal. I build agentic AI systems and full-stack products.</p>\n<p><strong>Currently:</strong> Intern at Channakya Software.</p>\n<h3>What's in this sub</h3>\n<p>This subreddit is my portfolio. Every piece of work is a post, and the flair tells you what kind:</p>\n<ul>\n  <li><strong>Research</strong>: <a href=\"post.html?id=faultbench\">FaultBench-Industrial</a> and <a href=\"post.html?id=pathogen-cnn-vs-vit\">CNNs vs Vision Transformers on pathogen plates</a></li>\n  <li><strong>Project</strong>: <a href=\"post.html?id=agents-for-all\">Agents for All</a>, <a href=\"post.html?id=fluxapply\">FluxApply</a>, the <a href=\"post.html?id=mcp-react-chatbot\">MCP ReAct chatbot</a>, <a href=\"post.html?id=smallllm\">SmallLLM</a> and <a href=\"post.html?id=credit-card-fraud\">Credit Card Fraud Detection</a></li>\n  <li><strong>Experience</strong>: <a href=\"post.html?id=vit-btech\">B.Tech at VIT</a> and <a href=\"post.html?id=independent-research\">independent research</a></li>\n  <li><strong>Certification</strong>: the <a href=\"post.html?id=quantum-ai-workshop\">Quantum AI workshop</a>, <a href=\"post.html?id=code-in-place\">Code in Place</a>, <a href=\"post.html?id=innovation-x\">INNOVATION-X</a> and the <a href=\"post.html?id=kaggle-certs\">Kaggle certs megathread</a></li>\n</ul>\n<h3>What I like working on</h3>\n<p>The whole pipeline, from a LangGraph node diagram on paper to a webhook firing in production. Outside coursework I've built LLM orchestration tools, deep learning systems, computer vision systems and reinforcement-learning simulations.</p>\n<h3>Housekeeping</h3>\n<p>Sort with Hot, New or Top, filter with the flair chips, or use the search box. The community rules are in the sidebar. For collaborations or questions, use <strong>Message the mods</strong>.</p>",
       "comments": [
         {
           "a": "u/namaste_stdout",
@@ -78,7 +78,7 @@
       "author": "u/factory_fault_fan",
       "flair": "Research",
       "pinned": false,
-      "hotRank": 1,
+      "hotRank": 2,
       "date": "2026-08-15",
       "dateLabel": "Aug 2026",
       "votes": 1523,
@@ -159,7 +159,7 @@
       "author": "u/no_hallucinations_pls",
       "flair": "Project",
       "pinned": false,
-      "hotRank": 2,
+      "hotRank": 3,
       "date": "2026-07-15",
       "dateLabel": "Jul 2026",
       "votes": 1187,
@@ -228,7 +228,7 @@
       "author": "u/tool_call_tinkerer",
       "flair": "Project",
       "pinned": false,
-      "hotRank": 3,
+      "hotRank": 4,
       "date": "2026-06-20",
       "dateLabel": "Jun 2026",
       "votes": 468,
@@ -288,7 +288,7 @@
       "author": "u/tiny_gpt_enjoyer",
       "flair": "Project",
       "pinned": false,
-      "hotRank": 4,
+      "hotRank": 5,
       "date": "2026-06-05",
       "dateLabel": "Jun 2026",
       "votes": 695,
@@ -352,7 +352,7 @@
       "author": "u/petri_dish_pixels",
       "flair": "Research",
       "pinned": false,
-      "hotRank": 5,
+      "hotRank": 6,
       "date": "2026-05-10",
       "dateLabel": "In progress",
       "votes": 311,
@@ -406,7 +406,7 @@
       "author": "u/threshold_tuner",
       "flair": "Project",
       "pinned": false,
-      "hotRank": 6,
+      "hotRank": 7,
       "date": "2026-03-10",
       "dateLabel": "Mar 2026",
       "votes": 233,
@@ -461,7 +461,7 @@
       "author": "u/vellore_sun_survivor",
       "flair": "Experience",
       "pinned": false,
-      "hotRank": 7,
+      "hotRank": 8,
       "date": "2023-08-01",
       "dateLabel": "2023 – 2027",
       "votes": 156,
@@ -502,7 +502,7 @@
       "author": "u/arxiv_at_3am",
       "flair": "Experience",
       "pinned": false,
-      "hotRank": 8,
+      "hotRank": 9,
       "date": "2025-01-01",
       "dateLabel": "2025 – now",
       "votes": 189,
@@ -541,7 +541,7 @@
       "author": "u/maybe_collapsed",
       "flair": "Certification",
       "pinned": false,
-      "hotRank": 9,
+      "hotRank": 10,
       "date": "2025-06-01",
       "votes": 97,
       "image": "/images/quantum-ai.webp",
@@ -587,7 +587,7 @@
       "author": "u/karel_walks_left",
       "flair": "Certification",
       "pinned": false,
-      "hotRank": 10,
+      "hotRank": 11,
       "date": "2025-05-01",
       "votes": 142,
       "image": "/images/codeinplace.png",
@@ -630,7 +630,7 @@
       "author": "u/chai_and_hackathons",
       "flair": "Certification",
       "pinned": false,
-      "hotRank": 11,
+      "hotRank": 12,
       "date": "2025-04-01",
       "votes": 118,
       "image": "/images/innovationx.png",
@@ -668,7 +668,7 @@
       "author": "u/leaderboard_lurker",
       "flair": "Certification",
       "pinned": false,
-      "hotRank": 12,
+      "hotRank": 13,
       "date": "2025-03-01",
       "votes": 74,
       "gallery": [
@@ -754,6 +754,93 @@
           "a": "u/ai_hype_guy",
           "v": 15,
           "b": "Pandas certificate: 🐼. I'll see myself out."
+        }
+      ]
+    },
+    {
+      "id": "agents-for-all",
+      "author": "u/org_chart_enjoyer",
+      "flair": "Project",
+      "pinned": false,
+      "hotRank": 1,
+      "date": "2026-12-21",
+      "dateLabel": "Dec 2026",
+      "votes": 842,
+      "image": "/images/agents-for-all.webp",
+      "imageAlt": "Agents for All landing page: the headline \"Hire a 44-agent company into the AI tool you already use\" next to an org chart of agents under the CEO, with a robot mascot",
+      "title": "I turned 44 AI agents into a company you can install into Claude Code, Codex, Hermes and more",
+      "tags": [
+        "AI Agents",
+        "Multi-Agent",
+        "Agent Skills",
+        "Claude Code",
+        "Codex",
+        "Hermes Agent",
+        "Python",
+        "Open Source"
+      ],
+      "links": [
+        {
+          "label": "Live site and docs",
+          "url": "https://agents.pranjalsapkota.com.np/"
+        },
+        {
+          "label": "GitHub repo",
+          "url": "https://github.com/8ven0m8/agents-for-all"
+        },
+        {
+          "label": "Changelog",
+          "url": "https://github.com/8ven0m8/agents-for-all/blob/main/CHANGELOG.md"
+        }
+      ],
+      "body": "\n<p><strong>Agents for All</strong> is 44 ready-made AI agents, organised as a company, that install natively into Hermes, Claude Code, Claude Cowork, Codex, Pi, OpenClaw, Paperclip, ElizaOS and Grok Bot. It's open source under the MIT license.</p>\n<h3>Why I built it</h3>\n<p>Most skill collections give one agent more tricks. I wanted whole agents: instead of one assistant with hundreds of skills, you get a team, with distinct personalities, reporting lines and the skills each role needs. And with one source translated into nine native formats, you aren't locked into the tool you start with.</p>\n<h3>The company</h3>\n<p>Six teams: a CEO and eight executives, ten engineers, nine architects and planners, nine researchers and writers, two designers and a five-member <strong>Democratic Council</strong>.</p>\n<ul>\n  <li>Give the CEO a goal: it writes a mandate and hands it to the orchestrator, which routes the work to specialists. A reviewer and a verifier check the result against the mandate.</li>\n  <li>Bring the council a trade-off: the chair runs four rounds (opening positions, rebuttals, synthesis, vote) while the optimist, skeptic, realist and ethicist argue it out. It advises, you decide.</li>\n  <li>Every agent outside the council follows two habits: token hygiene, and writing a handoff when work continues in another session.</li>\n  <li><code>/help-skills</code> lists the skills that really exist in your current session.</li>\n</ul>\n<h3>How it works</h3>\n<p>The agents live in <a href=\"https://hermes-agent.nousresearch.com/\" target=\"_blank\" rel=\"noopener noreferrer\">Hermes Agent</a> format. A Python script, <code>build.py</code>, reads them and generates every platform folder:</p>\n<ul>\n  <li>Hermes-specific wording is translated for other platforms, and Kanban hand-offs become ordinary delegation.</li>\n  <li>A privacy check stops the build if any personal detail would be published.</li>\n  <li><code>tools/sync-upstream.py</code> pulls upstream improvements with a three-way merge that keeps local edits (a dry run unless you pass <code>--apply</code>).</li>\n</ul>\n<h3>Stack</h3>\n<p>Skills in the open <code>SKILL.md</code> format, Python for the build and sync tooling, and a TypeScript subagent tool for Pi (adapted from Pi's own examples). The docs site has install guides, an interactive org chart and searchable agent and skill catalogs.</p>\n<h3>Credit where due</h3>\n<p>Most personas and 56 methodology skills started from <a href=\"https://github.com/magnus919/hermes-profiles\" target=\"_blank\" rel=\"noopener noreferrer\">magnus919/hermes-profiles</a>, and the engineering workflow skills come from <a href=\"https://github.com/mattpocock/skills\" target=\"_blank\" rel=\"noopener noreferrer\">mattpocock/skills</a>, both MIT. The Democratic Council, the CEO hand-off, the shared working habits and <code>/help-skills</code> are original to this project.</p>\n<h3>Current status</h3>\n<p>First public release on 21 December 2026, and at v1.2.4 as of 22 December. Versions and changes are in the changelog. It's all at <a href=\"https://agents.pranjalsapkota.com.np/\" target=\"_blank\" rel=\"noopener noreferrer\">agents.pranjalsapkota.com.np</a>.</p>",
+      "comments": [
+        {
+          "a": "u/org_chart_enjoyer",
+          "op": true,
+          "v": 231,
+          "b": "Fastest way in for Claude Code users: <code>claude plugin marketplace add 8ven0m8/agents-for-all</code>, then <code>claude plugin install engineering@agents-for-all</code>. Other platforms have their own commands in <a href=\"https://github.com/8ven0m8/agents-for-all#install-in-one-minute\" target=\"_blank\" rel=\"noopener noreferrer\">the README</a>.",
+          "r": [
+            {
+              "a": "u/senior_dev_42",
+              "v": 118,
+              "b": "Do I have to install all 44? My context window is already filing complaints.",
+              "r": [
+                {
+                  "a": "u/org_chart_enjoyer",
+                  "op": true,
+                  "v": 104,
+                  "b": "No. Every platform lets you pick: one Claude Code team plugin, a single Codex agent file, one OpenClaw template or one Hermes agent by name."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "a": "u/segfault_sam",
+          "v": 67,
+          "b": "Do all nine platforms really get the same thing?",
+          "r": [
+            {
+              "a": "u/org_chart_enjoyer",
+              "op": true,
+              "v": 58,
+              "b": "Same 44 agents from one source, but platforms differ in what they can load. ElizaOS gets personalities without skills, and Grok Bot can't install from files, so you paste a setup message. There's a full table on the <a href=\"https://agents.pranjalsapkota.com.np/\" target=\"_blank\" rel=\"noopener noreferrer\">site</a>."
+            }
+          ]
+        },
+        {
+          "a": "u/coffee_machine",
+          "v": 44,
+          "b": "What does it cost to run a company with nine executives?",
+          "r": [
+            {
+              "a": "u/org_chart_enjoyer",
+              "op": true,
+              "v": 39,
+              "b": "The agents are free; you pay your own model provider. On Claude-based platforms each agent keeps its tier: Opus for strategy and architecture, Sonnet for most specialists, Haiku for light-weight roles."
+            }
+          ]
         }
       ]
     }
