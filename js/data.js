@@ -85,7 +85,7 @@
     I18N_READY.then(function () {   // resolves after DOMContentLoaded and after the strings are in
       var m = document.getElementById("main");
       var I = window.RPS_I18N;
-      if (m) m.innerHTML = '<div class="empty"><h1>' + I.th("data.loadFailTitle") + "</h1><p>" + I.th("data.loadFailText", { linkHtml: '<a href="">' + I.th("data.reload") + "</a>" }) + "</p></div>";
+      if (m && !m.querySelector(".prerender")) m.innerHTML = '<div class="empty"><h1>' + I.th("data.loadFailTitle") + "</h1><p>" + I.th("data.loadFailText", { linkHtml: '<a href="">' + I.th("data.reload") + "</a>" }) + "</p></div>";
     });
   });
 })();

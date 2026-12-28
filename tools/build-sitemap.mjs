@@ -4,8 +4,11 @@
  *   p/<slug>/index.html  one static page per post: post.html with the post's own <head> tags and its text already in <main>,
  *                        so social previews and crawlers that run no JavaScript see the real post. The scripts then render it as usual.
  * /p/<slug>/ is the canonical address of a post. The old post.html?id=<slug> keeps working and declares it as canonical (js/post.js).
- * Rerun after adding, editing or removing posts, or after changing post.html (.github/workflows/build-seo.yml does it on GitHub).
+ * It also puts ?v=<content hash> on the local script and stylesheet links of the HTML pages. Cloudflare lets browsers keep js/ and css/
+ * for hours, so without it a fresh page can run an older script (that once left every /p/ page blank).
+ * Rerun after adding, editing or removing posts, or after changing post.html, js/ or css/ (.github/workflows/build-seo.yml does it on GitHub).
  */
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -85,13 +88,11 @@ function page(post, shell) {
     `<meta name="twitter:title" content="${esc(post.title)}">`,
     `<meta name="twitter:description" content="${esc(desc)}">`,
     `<meta name="twitter:image" content="${esc(image)}">`,
-    `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`,
-    /* hide the static copy when scripts run, so it never flashes before js/post.js replaces it */
-    `<script>document.documentElement.classList.add("js");</script>`,
-    `<style>.js .prerender { display: none; }</style>`
+    `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`
   ];
 
   const img = (src, a) => `<p><img src="${esc(src)}" alt="${esc(a || "")}" loading="lazy" style="max-width:100%;height:auto"></p>`;
+  /* never hidden by CSS: it must stay readable if a script fails. js/post.js replaces it once the data is in. */
   let body = `<div class="prerender"><article class="post-full"><h1>${esc(post.title)}</h1><div class="post-body">${relink(post.body)}</div>`;
   if (post.image) body += img(post.image, post.imageAlt);
   for (const g of post.gallery || []) body += img(g.src, g.alt);
@@ -107,6 +108,15 @@ function page(post, shell) {
     .replace('<body data-page="post">', () => `<body data-page="post" data-post-id="${post.id}">`)
     .replace('href="#main"', () => `href="/p/${post.id}/#main"`)
     .replace(/<!-- prerender:start -->[\s\S]*?<!-- prerender:end -->/, () => body);
+}
+
+/* stamp first: the post pages copy post.html's stamped links */
+const ASSET = /((?:src|href)="(\.\.\/)?((?:js|css)\/[\w.-]+\.(?:js|css)))(?:\?v=[0-9a-f]+)?"/g;
+const version = (f) => crypto.createHash("sha256").update(read(f)).digest("hex").slice(0, 8);
+for (const f of ["index.html", "post.html", "u.html", "privacy.html", "admin/mod.html"]) {
+  const old = read(f);
+  const stamped = old.replace(ASSET, (all, attr, up, file) => `${attr}?v=${version(file)}"`);
+  if (stamped !== old) write(f, stamped);
 }
 
 const shell = read("post.html");

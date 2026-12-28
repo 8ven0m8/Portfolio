@@ -17,6 +17,7 @@ window.RPS_DATA.then(function () {
   }
 
   if (!post) {
+    if ($(".prerender", main)) return;   // a /p/ page newer or older than posts.json: its own copy of the post beats "not found"
     document.title = T("post.notFoundTitle");
     main.innerHTML = '<div class="empty"><div class="empty-ico">' + ico("search", 40) + "</div><h1>" + TH("post.notFound") + "</h1><p>" + TH("post.notFoundHint") + '</p><a class="btn primary" href="index.html">' + TH("nav.backToSub") + "</a></div>";
     return;

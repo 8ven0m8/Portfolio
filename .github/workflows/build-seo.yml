@@ -1,5 +1,5 @@
 # Keeps sitemap.xml and the per-post pages in p/ in step with the posts. The CMS saves data/posts.json as a commit,
-# which starts this; it commits only the generated files back.
+# which starts this; it commits only the generated files back (including the ?v= stamps on script and stylesheet links).
 name: Build sitemap and post pages
 
 on:
@@ -7,7 +7,13 @@ on:
     branches: [main]
     paths:
       - data/posts.json
+      - index.html
       - post.html
+      - u.html
+      - privacy.html
+      - admin/mod.html
+      - js/**
+      - css/**
       - tools/build-sitemap.mjs
   workflow_dispatch:
 
@@ -36,7 +42,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add -A -- sitemap.xml p
+          git add -A -- sitemap.xml p index.html post.html u.html privacy.html admin/mod.html
           if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
