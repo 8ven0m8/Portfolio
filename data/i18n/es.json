@@ -171,8 +171,8 @@
   "flair.Certification": "Certificación",
   "flair.Meta": "Meta",
 
-  "feed.title": "PranjalSapkota",
-  "feed.titleFlair": "Publicaciones de {flair} · PranjalSapkota",
+  "feed.title": "Pranjal Sapkota · r/PranjalSapkota",
+  "feed.titleFlair": "Publicaciones de {flair} · Pranjal Sapkota · r/PranjalSapkota",
   "feed.sortLabel": "Ordenar publicaciones",
   "feed.filterLabel": "Filtrar por flair",
   "feed.listLabel": "Publicaciones",
@@ -188,7 +188,7 @@
 
   "post.pinned": "Fijada por los moderadores",
   "post.titleStatic": "Publicación · r/PranjalSapkota",
-  "post.title": "{title} : r/PranjalSapkota",
+  "post.title": "{title} · Pranjal Sapkota",
   "post.notFoundTitle": "Publicación no encontrada · r/PranjalSapkota",
   "post.notFound": "Esa publicación no existe",
   "post.notFoundHint": "Puede que se haya eliminado, o el enlace es incorrecto.",
@@ -318,7 +318,7 @@
 
   "privacy.title": "Nota de privacidad · r/PranjalSapkota",
   "privacy.h1": "Nota de privacidad",
-  "privacy.updated": "Breve y clara. Última actualización: diciembre de 2026 (se añadió el recuento anónimo de visitas).",
+  "privacy.updated": "Breve y clara. Última actualización: diciembre de 2026 (se añadió la marca de bots).",
   "privacy.intro": "Nunca necesitas una cuenta para leer este sitio. Una cuenta solo sirve para iniciar sesión con GitHub, tener una página de perfil, comentar y votar.",
   "privacy.hStored": "Qué se guarda cuando inicias sesión",
   "privacy.liGithub": "<strong>De tu perfil de GitHub:</strong> tu nombre de usuario de GitHub, tu nombre visible y la URL de tu avatar.",
@@ -336,6 +336,7 @@
   "privacy.hVisits": "Recuento de visitas (sin cuenta)",
   "privacy.visits": "Para saber aproximadamente cuántas personas leen este sitio, cada visita a una página se cuenta de forma anónima. Ocurre con todos los visitantes, con o sin cuenta, incluidas las personas que tienen activado «No rastrear» (Do Not Track) o Global Privacy Control. No se usan cookies.",
   "privacy.liVisitStored": "<strong>Qué se guarda de cada visita:</strong> el día, qué página fue (sin parámetros de consulta, salvo qué publicación se abrió), el sitio web del que vienes (solo su dominio, como google.com, o «direct»), un tipo de dispositivo aproximado (móvil, tableta u ordenador), tu país y un código de aspecto aleatorio (un hash) que se describe más abajo.",
+  "privacy.liVisitBot": "<strong>Bots:</strong> las visitas que parecen automáticas también se guardan, marcadas como bots. Para saberlo se comprueban el tipo de red desde la que te conectas (por ejemplo, un centro de datos en la nube) y algunos datos técnicos de la petición. Solo se guarda la etiqueta (persona o bot, con un motivo breve), no la red ni esos datos.",
   "privacy.liVisitNot": "<strong>Qué nunca se guarda:</strong> tu dirección IP, el texto completo del user-agent de tu navegador, cookies ni ningún identificador guardado en tu navegador. Nada une las visitas de un día con las del siguiente.",
   "privacy.liVisitHash": "<strong>Cómo se cuentan los «visitantes únicos»:</strong> tu dirección IP y los datos del navegador se mezclan con una sal aleatoria secreta que se reemplaza cada día (UTC) y cuya versión anterior se borra, y luego se pasan por un hash unidireccional (SHA-256, el mismo enfoque que usa Plausible Analytics). Solo se guarda ese hash, así que no puede convertirse de nuevo en tu IP ni vincularse con el hash de otro día. La dirección IP se usa en memoria para ese único cálculo y no se guarda.",
   "privacy.liVisitWhere": "<strong>Quién cuenta y dónde:</strong> el recuento lo hace un pequeño Cloudflare Worker, bien en el borde de la red cuando se pide una página o, como alternativa, con un pequeño mensaje que envía la página (solo la dirección de la página y el sitio del que vienes). Tu país lo proporciona Cloudflare a partir de la conexión. Solo el moderador ve los totales, en las herramientas de moderación.",

@@ -35,6 +35,8 @@ test("cleanPath: query strings dropped except post.html?id; admin refused; odd i
   assert.deepEqual(cleanPath("/post.html?id=../../etc"), { path: "/post", post_id: null });
   assert.deepEqual(cleanPath("/post.html?id=" + "a".repeat(80)), { path: "/post", post_id: null });
   assert.deepEqual(cleanPath("/post.html"), { path: "/post", post_id: null });
+  assert.deepEqual(cleanPath("/p/welcome/"), { path: "/post", post_id: "welcome" });
+  assert.deepEqual(cleanPath("/p/welcome/index.html"), { path: "/post", post_id: "welcome" });
   assert.deepEqual(cleanPath("/u.html?name=someone"), { path: "/u", post_id: null });
   assert.deepEqual(cleanPath("/privacy.html"), { path: "/privacy", post_id: null });
   assert.deepEqual(cleanPath("https://" + SITE + "/privacy.html?x=1"), { path: "/privacy", post_id: null });
@@ -106,8 +108,8 @@ test("worker: country comes from request.cf and is stored; payload has exactly t
   assert.equal(r.headers.get("access-control-allow-origin"), ORIGIN);
   const ins = inserts(calls); assert.equal(ins.length, 1);
   const row = JSON.parse(ins[0].init.body);
-  assert.deepEqual(Object.keys(row).sort(), ["country", "device", "path", "post_id", "referrer_domain", "visitor_hash"]);
-  assert.deepEqual({ ...row, visitor_hash: "…" }, { path: "/post", post_id: "welcome", referrer_domain: "google.com", device: "mobile", country: "NP", visitor_hash: "…" });
+  assert.deepEqual(Object.keys(row).sort(), ["bot_reason", "country", "device", "kind", "path", "post_id", "referrer_domain", "visitor_hash"]);
+  assert.deepEqual({ ...row, visitor_hash: "…" }, { path: "/post", post_id: "welcome", referrer_domain: "google.com", device: "mobile", country: "NP", kind: "human", bot_reason: null, visitor_hash: "…" });
   const everything = JSON.stringify(calls.map(c => ({ u: c.url, b: c.init.body })));
   for (const leak of ["198.51.100.7", "iPhone", "Mozilla", "hello", "utm", "Kathmandu", "27.7", "9999"]) assert.ok(!everything.includes(leak), "leaked: " + leak);
   // a non-JWT key (the new sb_secret_... style) goes in apikey only; a legacy service_role JWT is also sent as the bearer token
@@ -138,10 +140,9 @@ test("worker: today's salt is cached for the UTC day (one salt call for several 
   assert.equal(inserts(calls).length, 3);
 });
 
-test("worker: skipped without a database call: bots, admin, other origins, no ip, junk, oversized, GET, wrong path", async () => {
+test("worker: skipped without a database call: admin, other origins, no ip, junk, oversized, GET, wrong path", async () => {
   const cases = [
-    ["bot", { path: "/" }, { headers: { "user-agent": "Googlebot/2.1" } }], ["headless", { path: "/" }, { headers: { "user-agent": LINUX.replace("Chrome", "HeadlessChrome") } }],
-    ["no user-agent", { path: "/" }, { headers: { "user-agent": "" } }], ["admin path", { path: "/admin/mod.html" }, {}], ["admin root", { path: "/admin/" }, {}],
+    ["admin path", { path: "/admin/mod.html" }, {}], ["admin root", { path: "/admin/" }, {}],
     ["other origin", { path: "/" }, { headers: { origin: "https://evil.example" } }], ["localhost without the flag", { path: "/" }, { headers: { origin: "http://localhost:8000" } }], ["no origin", { path: "/" }, { headers: { origin: "" } }],
     ["no ip", { path: "/" }, { headers: { "cf-connecting-ip": "" } }], ["bad path", { path: "https://evil.example/" }, {}], ["not json", "not json", {}], ["array body", [], {}], ["null body", "null", {}],
     ["oversized", { path: "/", referrer: "x".repeat(3000) }, {}], ["number path", { path: 5 }, {}]

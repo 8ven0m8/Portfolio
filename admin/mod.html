@@ -177,6 +177,12 @@
             <button type="button" class="btn secondary" id="refreshVis"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 11A8 8 0 0 0 5.6 6.4L4 8M4 4v4h4M4 13a8 8 0 0 0 14.4 4.6L20 16M20 20v-4h-4"/></svg><span>Refresh</span></button>
           </div>
           <div class="toolbar vtoolbar">
+            <fieldset class="seg" id="vKind">
+              <legend>Show</legend>
+              <label><input type="radio" name="vk" value="human" checked><span>People</span></label>
+              <label><input type="radio" name="vk" value="bot"><span>Bots</span></label>
+              <label><input type="radio" name="vk" value="all"><span>All</span></label>
+            </fieldset>
             <fieldset class="seg" id="vRange">
               <legend>Date range</legend>
               <label><input type="radio" name="vr" value="7"><span>7 days</span></label>

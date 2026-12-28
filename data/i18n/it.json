@@ -170,8 +170,8 @@
   "flair.Certification": "Certificazione",
   "flair.Meta": "Meta",
 
-  "feed.title": "PranjalSapkota",
-  "feed.titleFlair": "Post {flair} · PranjalSapkota",
+  "feed.title": "Pranjal Sapkota · r/PranjalSapkota",
+  "feed.titleFlair": "Post {flair} · Pranjal Sapkota · r/PranjalSapkota",
   "feed.sortLabel": "Ordina i post",
   "feed.filterLabel": "Filtra per flair",
   "feed.listLabel": "Post",
@@ -187,7 +187,7 @@
 
   "post.pinned": "Fissato dai moderatori",
   "post.titleStatic": "Post · r/PranjalSapkota",
-  "post.title": "{title} : r/PranjalSapkota",
+  "post.title": "{title} · Pranjal Sapkota",
   "post.notFoundTitle": "Post non trovato · r/PranjalSapkota",
   "post.notFound": "Questo post non esiste",
   "post.notFoundHint": "Potrebbe essere stato rimosso, oppure il link è sbagliato.",
@@ -317,7 +317,7 @@
 
   "privacy.title": "Informativa sulla privacy · r/PranjalSapkota",
   "privacy.h1": "Informativa sulla privacy",
-  "privacy.updated": "Breve e chiara. Ultimo aggiornamento: dicembre 2026 (aggiunto il conteggio anonimo delle visite).",
+  "privacy.updated": "Breve e chiara. Ultimo aggiornamento: dicembre 2026 (aggiunta l'etichetta per i bot).",
   "privacy.intro": "Non ti serve mai un account per leggere questo sito. Un account serve solo per accedere con GitHub, avere una pagina di profilo, commentare e votare.",
   "privacy.hStored": "Cosa viene salvato quando accedi",
   "privacy.liGithub": "<strong>Dal tuo profilo GitHub:</strong> il tuo nome utente GitHub, il nome visualizzato e l'URL dell'avatar.",
@@ -335,6 +335,7 @@
   "privacy.hVisits": "Conteggio delle visite (senza account)",
   "privacy.visits": "Per sapere più o meno quante persone leggono questo sito, ogni visualizzazione di pagina viene contata in modo anonimo. Succede per tutti i visitatori, con o senza account, comprese le persone che hanno attivato «Do Not Track» o Global Privacy Control. Non vengono usati cookie.",
   "privacy.liVisitStored": "<strong>Cosa viene salvato per una visualizzazione:</strong> il giorno, quale pagina era (senza parametri nell'indirizzo, tranne quale post è stato aperto), il sito da cui arrivi (solo il dominio, come google.com, oppure «direct»), un tipo di dispositivo approssimativo (telefono, tablet o computer), il tuo paese e un codice dall'aspetto casuale (un hash) descritto più sotto.",
+  "privacy.liVisitBot": "<strong>Bot:</strong> anche le visite che sembrano automatiche vengono salvate, contrassegnate come bot. Per capirlo si controllano il tipo di rete da cui ti colleghi (per esempio un data center cloud) e alcuni dettagli tecnici della richiesta. Viene salvata solo l'etichetta (persona o bot, con un breve motivo), non la rete né quei dettagli.",
   "privacy.liVisitNot": "<strong>Cosa non viene mai salvato:</strong> il tuo indirizzo IP, il testo completo dello user-agent del browser, i cookie o qualsiasi ID conservato nel browser. Nulla collega le visite di un giorno a quelle del giorno dopo.",
   "privacy.liVisitHash": "<strong>Come si contano i «visitatori unici»:</strong> il tuo indirizzo IP e i dati del browser vengono mescolati con un salt casuale segreto che viene sostituito ogni giorno (UTC), cancellando il precedente, e poi passati attraverso un hash a senso unico (SHA-256, lo stesso approccio di Plausible Analytics). Viene conservato solo l'hash: non può essere riconvertito nel tuo IP e non può essere collegato all'hash di un altro giorno. L'indirizzo IP è usato in memoria per quel solo calcolo e non viene salvato.",
   "privacy.liVisitWhere": "<strong>Chi conta e dove:</strong> il conteggio è fatto da un piccolo Cloudflare Worker, o al margine della rete quando viene richiesta una pagina o, come alternativa, tramite un piccolo messaggio inviato dalla pagina (solo l'indirizzo della pagina e il sito da cui arrivi). Il tuo paese viene fornito da Cloudflare in base alla connessione. Solo il moderatore vede i totali, negli strumenti di moderazione.",

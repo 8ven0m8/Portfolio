@@ -4,10 +4,75 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PranjalSapkota</title>
-  <meta name="description" content="r/PranjalSapkota: the portfolio of Pranjal Sapkota, a CS engineering student at VIT Vellore building agentic AI systems and full-stack products. Projects, research, experience and certifications, as posts.">
-  <meta property="og:title" content="r/PranjalSapkota">
-  <meta property="og:description" content="Portfolio of Pranjal Sapkota: agentic AI systems, machine learning research and full-stack products.">
+  <title>Pranjal Sapkota · r/PranjalSapkota</title>
+  <meta name="description" content="Pranjal Sapkota is a CS engineering student at VIT Vellore building agentic AI, machine learning and full-stack projects. Portfolio and resume.">
+  <link rel="canonical" href="https://pranjalsapkota.com.np/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Pranjal Sapkota">
+  <meta property="og:title" content="Pranjal Sapkota · r/PranjalSapkota">
+  <meta property="og:description" content="Pranjal Sapkota is a CS engineering student at VIT Vellore building agentic AI, machine learning and full-stack projects. Portfolio and resume.">
+  <meta property="og:url" content="https://pranjalsapkota.com.np/">
+  <meta property="og:image" content="https://pranjalsapkota.com.np/images/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Pranjal Sapkota, CS engineering student at VIT Vellore">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Pranjal Sapkota · r/PranjalSapkota">
+  <meta name="twitter:description" content="Pranjal Sapkota is a CS engineering student at VIT Vellore building agentic AI, machine learning and full-stack projects. Portfolio and resume.">
+  <meta name="twitter:image" content="https://pranjalsapkota.com.np/images/og-card.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": "https://pranjalsapkota.com.np/#person",
+        "name": "Pranjal Sapkota",
+        "url": "https://pranjalsapkota.com.np/",
+        "image": "https://pranjalsapkota.com.np/images/photo.webp",
+        "jobTitle": "Computer Science student",
+        "alumniOf": {
+          "@type": "CollegeOrUniversity",
+          "name": "Vellore Institute of Technology"
+        },
+        "affiliation": {
+          "@type": "CollegeOrUniversity",
+          "name": "Vellore Institute of Technology"
+        },
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Kathmandu",
+          "addressCountry": "NP"
+        },
+        "knowsAbout": [
+          "Agentic AI",
+          "Machine Learning",
+          "Full-stack development"
+        ],
+        "sameAs": [
+          "https://github.com/8ven0m8",
+          "https://www.linkedin.com/in/pranjal-sapkota-6370822a6/",
+          "https://orcid.org/0009-0000-8087-0150",
+          "https://www.kaggle.com/pranjalsapkota",
+          "https://huggingface.co/Pranjal888",
+          "https://x.com/TheByzGenRL"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://pranjalsapkota.com.np/#website",
+        "url": "https://pranjalsapkota.com.np/",
+        "name": "Pranjal Sapkota",
+        "alternateName": "r/PranjalSapkota",
+        "inLanguage": "en",
+        "publisher": {
+          "@id": "https://pranjalsapkota.com.np/#person"
+        }
+      }
+    ]
+  }
+  </script>
+  <link rel="preload" as="image" href="images/banner.webp" type="image/webp" fetchpriority="high">
   <meta name="theme-color" content="#0b1416">
   <link rel="icon" type="image/png" href="images/favicon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
@@ -23,7 +88,9 @@
   <script src="js/i18n.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- fonts load without blocking the first paint (display=swap already shows fallback text until they arrive) -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400;500;600;700&display=swap"></noscript>
   <link rel="stylesheet" href="css/reddit.css">
   <link rel="stylesheet" href="css/community.css">
 </head>
@@ -48,8 +115,8 @@
           -->
           <div class="banner" role="img" aria-label="Banner: print(&quot;Pranjal&quot;)" data-i18n-attr="aria-label:community.banner"></div>
           <div class="community-bar">
-            <img class="community-icon" src="images/photo.webp" alt="Portrait of Pranjal Sapkota" data-i18n-attr="alt:community.iconAlt" width="80" height="80">
-            <h1 class="community-name">r/PranjalSapkota</h1>
+            <img class="community-icon" src="images/photo-192.webp" alt="Portrait of Pranjal Sapkota" data-i18n-attr="alt:community.iconAlt" width="80" height="80">
+            <h1 class="community-name">r/PranjalSapkota<span class="sr-only">: Pranjal Sapkota's portfolio</span></h1>
             <div class="community-actions">
               <button type="button" class="btn secondary only-narrow" data-about-toggle aria-expanded="false" aria-controls="sidebar" data-i18n="profile.about">About</button>
               <button type="button" class="btn secondary" data-open="contact" aria-label="Message the mods" title="Message the mods" data-i18n-attr="aria-label:mods.message;title:mods.message"><span class="lbl-full" data-i18n="mods.message">Message the mods</span><span class="lbl-short" data-i18n="mods.messageShort">Message mods</span></button>
@@ -67,7 +134,7 @@
             <div class="result-note" id="resultNote" aria-live="polite" hidden></div>
             <ul class="feed" id="feed" aria-label="Posts" data-i18n-attr="aria-label:feed.listLabel"></ul>
             <div class="empty" id="empty" hidden></div>
-            <noscript><p class="empty">r/PranjalSapkota needs JavaScript to show its posts. The resume is at <a href="resume.pdf">resume.pdf</a>.</p></noscript>
+            <noscript><p class="empty">r/PranjalSapkota is the portfolio of Pranjal Sapkota, a computer science engineering student at VIT Vellore. It needs JavaScript to show its posts. Read <a href="resume.pdf">Pranjal Sapkota's resume (PDF)</a>.</p></noscript>
           </main>
           <aside class="sidebar" id="sidebar" aria-label="About this community" data-i18n-attr="aria-label:sidebar.label"></aside>
         </div>

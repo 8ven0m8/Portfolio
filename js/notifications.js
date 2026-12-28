@@ -51,7 +51,7 @@
     for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i];
     return null;
   }
-  function postUrl(id) { return "post.html?id=" + encodeURIComponent(id); }
+  function postUrl(id) { return window.RPS_POST.url(id); }
   function newPostItems() {
     var s = seen();
     return (window.POSTS || []).filter(function (p) { return s.indexOf(p.id) < 0; }).map(function (p) {
@@ -164,7 +164,7 @@
   window.RPS_DATA.then(function () {
     initSeen();                             // on every page, logged in or not, so logging in later never floods
     if (document.body.getAttribute("data-page") === "post") {
-      var id = new URLSearchParams(location.search).get("id");
+      var id = window.RPS_POST.current();
       if (id && postById(id)) markSeen([id]);   // reading a post counts as having seen it
     }
     N.setProvider(provider);

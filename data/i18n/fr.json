@@ -169,8 +169,8 @@
   "flair.Certification": "Certification",
   "flair.Meta": "Méta",
 
-  "feed.title": "PranjalSapkota",
-  "feed.titleFlair": "Publications {flair} · PranjalSapkota",
+  "feed.title": "Pranjal Sapkota · r/PranjalSapkota",
+  "feed.titleFlair": "Publications {flair} · Pranjal Sapkota · r/PranjalSapkota",
   "feed.sortLabel": "Trier les publications",
   "feed.filterLabel": "Filtrer par flair",
   "feed.listLabel": "Publications",
@@ -186,7 +186,7 @@
 
   "post.pinned": "Épinglé par les modérateurs",
   "post.titleStatic": "Publication · r/PranjalSapkota",
-  "post.title": "{title} : r/PranjalSapkota",
+  "post.title": "{title} · Pranjal Sapkota",
   "post.notFoundTitle": "Publication introuvable · r/PranjalSapkota",
   "post.notFound": "Cette publication n'existe pas",
   "post.notFoundHint": "Elle a peut-être été supprimée, ou le lien est incorrect.",
@@ -316,7 +316,7 @@
 
   "privacy.title": "Note de confidentialité · r/PranjalSapkota",
   "privacy.h1": "Note de confidentialité",
-  "privacy.updated": "Courte et claire. Dernière mise à jour : décembre 2026 (comptage anonyme des visites ajouté).",
+  "privacy.updated": "Courte et claire. Dernière mise à jour : décembre 2026 (marquage des robots ajouté).",
   "privacy.intro": "Vous n'avez jamais besoin d'un compte pour lire ce site. Un compte sert uniquement à se connecter avec GitHub, avoir une page de profil, commenter et voter.",
   "privacy.hStored": "Ce qui est enregistré quand vous vous connectez",
   "privacy.liGithub": "<strong>Depuis votre profil GitHub :</strong> votre nom d'utilisateur GitHub, votre nom affiché et l'URL de votre avatar.",
@@ -334,6 +334,7 @@
   "privacy.hVisits": "Comptage des visites (sans compte)",
   "privacy.visits": "Pour savoir à peu près combien de personnes lisent ce site, chaque page vue est comptée de façon anonyme. Cela concerne tous les visiteurs, avec ou sans compte, y compris ceux qui ont activé « Ne pas me suivre » (Do Not Track) ou Global Privacy Control. Aucun cookie n'est utilisé.",
   "privacy.liVisitStored": "<strong>Ce qui est enregistré pour une page vue :</strong> le jour, la page concernée (sans paramètres d'URL, sauf l'article ouvert), le site d'où vous venez (son domaine seulement, comme google.com, ou « direct »), un type d'appareil approximatif (téléphone, tablette ou ordinateur), votre pays, et un code d'apparence aléatoire (un hachage) décrit ci-dessous.",
+  "privacy.liVisitBot": "<strong>Robots :</strong> les visites qui semblent automatisées sont aussi enregistrées, marquées comme robots. Pour le savoir, le type de réseau d'où vous vous connectez (par exemple un centre de données cloud) et quelques détails techniques de la requête sont vérifiés. Seule l'étiquette (personne ou robot, avec une courte raison) est enregistrée, ni le réseau ni ces détails.",
   "privacy.liVisitNot": "<strong>Ce qui n'est jamais enregistré :</strong> votre adresse IP, le texte complet du user-agent de votre navigateur, les cookies ou tout identifiant conservé dans votre navigateur. Rien ne relie les visites d'un jour à celles du lendemain.",
   "privacy.liVisitHash": "<strong>Comment les « visiteurs uniques » sont comptés :</strong> votre adresse IP et des informations du navigateur sont mélangées à un sel aléatoire secret, remplacé chaque jour (UTC) et dont l'ancienne valeur est supprimée, puis passées dans une fonction de hachage à sens unique (SHA-256, la même approche que Plausible Analytics). Seul ce hachage est conservé : il ne peut pas être reconverti en adresse IP et ne peut pas être rapproché de celui d'un autre jour. L'adresse IP n'est utilisée qu'en mémoire pour ce seul calcul et n'est pas enregistrée.",
   "privacy.liVisitWhere": "<strong>Qui compte, et où :</strong> le comptage est fait par un petit Cloudflare Worker, soit en périphérie du réseau lorsqu'une page est demandée, soit, en secours, grâce à un petit message envoyé par la page (uniquement l'adresse de la page et le site d'où vous venez). Votre pays est fourni par Cloudflare d'après la connexion. Seul le modérateur voit les totaux, dans les outils de modération.",

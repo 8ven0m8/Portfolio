@@ -116,7 +116,7 @@
   function avatar(author, size) {
     size = size || 24;
     if (author === "r/PranjalSapkota") {
-      return '<img class="avatar" src="images/photo.webp" alt="" width="' + size + '" height="' + size + '">';
+      return '<img class="avatar" src="images/photo-192.webp" alt="" width="' + size + '" height="' + size + '">';
     }
     var n = String(author).slice(2);
     if (isMod(n)) return userAvatar(n, "", size);
@@ -197,7 +197,7 @@
     if (!b) return;
     e.preventDefault();
     e.stopPropagation();
-    var url = new URL("post.html?id=" + b.getAttribute("data-share"), location.href).href;
+    var url = new URL(window.RPS_POST.url(b.getAttribute("data-share")), location.href).href;
     var done = function () { toast(T("toast.linkCopied")); };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(url).then(done, function () { toast(url); });
@@ -819,7 +819,7 @@
 
     var mods = "";
     SB.mods.forEach(function (m) {
-      mods += '<div class="mod">' + avatar(m.name, 32) + '<a href="post.html?id=welcome">' + esc(m.name) + "</a></div>";
+      mods += '<div class="mod">' + avatar(m.name, 32) + '<a href="/p/welcome/">' + esc(m.name) + "</a></div>";
     });
     h += widget(TH("sidebar.mods"), '<button type="button" class="btn secondary block" data-open="contact">' + ico("comment", 18) + "<span>" + TH("mods.message") + "</span></button>" + mods);
 

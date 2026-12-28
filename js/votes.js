@@ -105,7 +105,7 @@
   /* the posts.json id of the page being read, when it is a post page (used only to tell the admin where a banned attempt happened) */
   function pageId() {
     if (document.body.getAttribute("data-page") !== "post") return null;
-    var id = new URLSearchParams(location.search).get("id");
+    var id = window.RPS_POST.current();
     return id && /^[a-z0-9-]{1,80}$/.test(id) ? id : null;
   }
   /* rows: [{ target_type, target_id, score, my_vote }]; keys in scope(key) that are absent become 0. */

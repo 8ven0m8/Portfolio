@@ -7,6 +7,7 @@
   <title data-i18n="privacy.title">Privacy note · r/PranjalSapkota</title>
   <meta name="description" content="What r/PranjalSapkota stores when you log in with GitHub, why, and how to have it deleted.">
   <meta property="og:title" content="Privacy note · r/PranjalSapkota">
+  <link rel="canonical" href="https://pranjalsapkota.com.np/privacy.html">
   <meta name="theme-color" content="#0b1416">
   <link rel="icon" type="image/png" href="images/favicon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
@@ -48,7 +49,7 @@
             <!-- The text of this note lives in data/i18n/<lang>.json (privacy.*), so it follows the display language. The English below is the no-JavaScript fallback. -->
             <article class="doc">
               <h1 data-i18n="privacy.h1">Privacy note</h1>
-              <p class="muted" data-i18n="privacy.updated">Short and plain. Last updated December 2026 (notifications added).</p>
+              <p class="muted" data-i18n="privacy.updated">Short and plain. Last updated December 2026 (bot labelling added).</p>
 
               <p data-i18n="privacy.intro">You never need an account to read this site. An account is only for logging in with GitHub, having a profile page, commenting and voting.</p>
 
@@ -75,6 +76,7 @@
               <p data-i18n="privacy.visits">To see roughly how many people read this site, each page view is counted anonymously. This happens for every visitor, with or without an account, including people who have Do Not Track or Global Privacy Control switched on. No cookies are used.</p>
               <ul>
                 <li data-i18n-html="privacy.liVisitStored"><strong>What is stored for a page view:</strong> the day, which page it was (without any query string, except which post was opened), the website you came from (its domain only, like google.com, or "direct"), a rough device type (phone, tablet or computer), your country, and a random-looking code (a hash) described below.</li>
+                <li data-i18n-html="privacy.liVisitBot"><strong>Bots:</strong> visits that look automated are stored too, marked as bots. To tell, the kind of network you connect from (for example a cloud data centre) and a few technical details of the request are checked. Only the label (person or bot, with a short reason) is saved, not the network or those details.</li>
                 <li data-i18n-html="privacy.liVisitNot"><strong>What is never stored:</strong> your IP address, your browser's full user-agent text, cookies, or any ID kept in your browser. Nothing links one day's visits to the next.</li>
                 <li data-i18n-html="privacy.liVisitHash"><strong>How "unique visitors" are counted:</strong> your IP address and browser details are mixed with a secret random salt that is replaced every day (UTC) and the old one deleted, then run through a one-way hash (SHA-256, the same approach as Plausible Analytics). Only that hash is kept, so it cannot be turned back into your IP address and cannot be matched with the hash from another day. The IP address is used in memory for that one calculation and is not saved.</li>
                 <li data-i18n-html="privacy.liVisitWhere"><strong>Who counts, and where:</strong> a small Cloudflare Worker does the counting, either at the edge of the network when a page is requested or, as a fallback, from one small message the page sends (only the page address and the website you came from). Your country is provided by Cloudflare from the connection. Only the moderator can see the totals, in the Mod tools.</li>

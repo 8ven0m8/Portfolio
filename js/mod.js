@@ -95,7 +95,7 @@
     c: { filter: "all", q: "", post: "", page: 0, rows: [], total: 0, sel: {}, req: 0, loaded: false },
     u: { q: "", page: 0, rows: [], total: 0, req: 0, loaded: false },
     act: { loaded: false, req: 0 },
-    v: { days: 30, loaded: false, req: 0, res: null, at: null },      // Visitors tab (step 5)
+    v: { days: 30, loaded: false, req: 0, res: null, at: null, kind: "human" },      // Visitors tab (step 5; kind: step 6)
     vc: null,                                                          // Overview "Visitors (7d)" card: { state: loading|ready|missing|error, data }
     opener: null
   };
@@ -577,7 +577,7 @@
       t.firstChild.nodeValue = open ? "Show more" : "Show less";
       return;
     }
-    if ((t = e.target.closest("[data-page]"))) {
+    if ((t = e.target.closest("button[data-page]"))) {      // not <body data-page="mod">
       var which = t.closest("#cPager") ? "c" : "u", st = S[which];
       st.page = Math.max(0, st.page + (t.getAttribute("data-page") === "next" ? 1 : -1));
       if (which === "c") S.c.sel = {};
@@ -749,7 +749,7 @@
   $("#refreshAct").addEventListener("click", loadActivity);
 
   /* ---------- visitors (supabase/step5.sql + the rps-visits Cloudflare Worker) ----------
-   * admin_visitor_stats(days) / admin_top_pages / admin_top_referrers / admin_devices / admin_countries. All numbers are anonymous:
+   * admin_visitor_stats(days, kind) / admin_top_pages / admin_top_referrers / admin_devices / admin_countries (kind: step6.sql). All anonymous:
    * "unique visitors" are daily-rotating hashes, so the total for a range is the sum of each day's visitors (someone who comes on
    * two days counts twice). The page says so. Days are UTC days. */
   var NF2 = new Intl.NumberFormat("en", { maximumFractionDigits: 2 });
@@ -761,13 +761,28 @@
   try { regionNames = new Intl.DisplayNames("en", { type: "region" }); } catch (e) { /* older browser: show the code */ }
   function countryName(c) { try { return (regionNames && regionNames.of(c)) || c; } catch (e) { return c; } }
   function dayLabel(iso) { var p = String(iso).split("-"); return DFU.format(new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], 12))); }
+  var KIND_KEY = "rps:vkind";
+  var KINDS = {          /* the People | Bots | All switch: how each choice is worded */
+    human: { name: "People", visitors: "Unique visitors", today: "Visitors today", chart: "Visitors", country: "Visitors by country" },
+    bot: { name: "Bots", visitors: "Unique bot visitors", today: "Bot visitors today", chart: "Bot visitors", country: "Bot visitors by country" },
+    all: { name: "All traffic", visitors: "Unique visitors and bots", today: "Visitors and bots today", chart: "Visitors and bots", country: "Visitors and bots by country" }
+  };
+  var REASONS = {
+    datacenter: ["Hosting or cloud network", "came from a data centre, not a home or phone network"],
+    ua: ["Automated user-agent", "a crawler, tool or headless browser by its own description"],
+    headers: ["Unusual request", "headers a real browser would send were missing"],
+    verified_bot: ["Known bot", "recognised by Cloudflare"],
+    backfill_heuristic: ["Older visit, guessed", "recorded before bot filtering: home page only, no referrer, data-centre country"]
+  };
+  try { var savedKind = localStorage.getItem(KIND_KEY); if (KINDS.hasOwnProperty(savedKind)) S.v.kind = savedKind; } catch (e) { /* storage blocked: People */ }
+  function botVisits(n) { return plural(n, "bot visit"); }
   function settle(p) { return p.then(function (d) { return { ok: true, d: d }; }, function (e) { return { ok: false, e: e }; }); }
 
   /* Overview: the small "Visitors (7d)" card */
   function loadVisitorCard() {
     S.vc = { state: "loading" };
     paintVisitorCard();
-    return rpc("admin_visitor_stats", { p_days: 7 }).then(function (d) { S.vc = { state: "ready", data: d }; }, function (err) {
+    return rpc("admin_visitor_stats", { p_days: 7, p_kind: "human" }).then(function (d) { S.vc = { state: "ready", data: d }; }, function (err) {
       S.vc = { state: kindOf(err) === "missing" ? "missing" : "error", err: err };
     }).then(paintVisitorCard);
   }
@@ -785,30 +800,31 @@
     if (!c || c.state === "loading") { box.setAttribute("aria-busy", "true"); box.innerHTML = '<p class="muted">Loading…</p>'; return; }
     box.setAttribute("aria-busy", "false");
     var open = '<a class="kpi-link" href="#visitors">Open Visitors<span class="sr-only"> for the full breakdown</span></a>';
-    if (c.state === "missing") { box.innerHTML = '<p class="vcard-msg">Visitor analytics are not set up yet. Run <code>supabase/step5.sql</code> and deploy the <code>rps-visits</code> Worker (SUPABASE_SETUP.txt, Step 5).</p>' + open; return; }
+    if (c.state === "missing") { box.innerHTML = '<p class="vcard-msg">Visitor analytics are not set up yet. Run <code>supabase/step5.sql</code> and <code>step6.sql</code>, then deploy the <code>rps-visits</code> Worker (SUPABASE_SETUP.txt, Steps 5 and 6).</p>' + open; return; }
     if (c.state === "error") { box.innerHTML = '<p class="vcard-msg">Couldn\u2019t load the visitor numbers: ' + esc(errText(c.err)) + "</p>" + open; return; }
     var s = c.data || {};
     if (!s.any_data) { box.innerHTML = '<p class="vcard-msg">No visits recorded yet. They appear here a few seconds after someone opens the public site.</p>' + open; return; }
     box.innerHTML = '<div class="vcard-main"><p class="vcard-num"><span class="kpi-val">' + esc(num(s.unique_visitors)) + '</span> <span class="vcard-lab">unique visitors</span></p>' +
-      '<p class="kpi-sub">' + esc(plural(s.page_views, "page view")) + " in the last 7 days, " + esc(num(s.today_visitors)) + " today (UTC)</p>" + open + "</div>" +
+      '<p class="kpi-sub">' + esc(plural(s.page_views, "page view")) + " in the last 7 days, " + esc(num(s.today_visitors)) + " today (UTC)</p>" +
+      '<p class="kpi-sub vcard-bots">People only. ' + esc(botVisits(s.bot_views)) + " filtered out.</p>" + open + "</div>" +
       '<div class="vcard-spark">' + miniSpark(s.daily || []) + '<p class="vcard-spark-l" aria-hidden="true">visitors per day, last 7 days</p></div>';
   }
 
   /* Visitors tab */
   function loadVisitors(opts) {
     opts = opts || {};
-    var v = S.v, req = ++v.req, days = v.days;
+    var v = S.v, req = ++v.req, days = v.days, kind = v.kind || "human";
     v.loaded = true;
     $("#vBody").setAttribute("aria-busy", "true");
     if (!opts.keep) $("#vBody").innerHTML = skeleton(4);
-    $("#vStamp").textContent = "Loading the last " + days + " days\u2026";
+    $("#vStamp").textContent = "Loading " + KINDS[kind].name.toLowerCase() + ", last " + days + " days\u2026";
     return Promise.all([
-      settle(rpc("admin_visitor_stats", { p_days: days })), settle(rpc("admin_top_pages", { p_days: days, p_limit: 10 })),
-      settle(rpc("admin_top_referrers", { p_days: days, p_limit: 10 })), settle(rpc("admin_devices", { p_days: days })),
-      settle(rpc("admin_countries", { p_days: days, p_limit: 100 })), loadWorld(), S.postsReady || null
+      settle(rpc("admin_visitor_stats", { p_days: days, p_kind: kind })), settle(rpc("admin_top_pages", { p_days: days, p_limit: 10, p_kind: kind })),
+      settle(rpc("admin_top_referrers", { p_days: days, p_limit: 10, p_kind: kind })), settle(rpc("admin_devices", { p_days: days, p_kind: kind })),
+      settle(rpc("admin_countries", { p_days: days, p_limit: 100, p_kind: kind })), loadWorld(), S.postsReady || null
     ]).then(function (r) {
       if (req !== v.req) return;
-      v.res = { days: days, stats: r[0], pages: r[1], refs: r[2], devs: r[3], ctry: r[4], world: r[5] };
+      v.res = { days: days, kind: kind, stats: r[0], pages: r[1], refs: r[2], devs: r[3], ctry: r[4], world: r[5] };
       v.at = new Date();
       paintVisitors();
     });
@@ -835,23 +851,37 @@
       var k = kindOf(st.e);
       $("#vStamp").textContent = k === "missing" ? "Visitor analytics are not installed yet." : "Couldn\u2019t load the visitor numbers.";
       body.innerHTML = k === "missing"
-        ? stateBox("", "Visitor analytics are not set up yet", "Run supabase/step5.sql once in the Supabase SQL editor and deploy the rps-visits Cloudflare Worker, then reload. The steps are in SUPABASE_SETUP.txt under \u201cStep 5: visitor analytics\u201d.", '<button type="button" class="btn primary" data-retry="visitors">I did it, check again</button>')
+        ? stateBox("", "Visitor analytics are not set up yet", "Run supabase/step5.sql and then step6.sql in the Supabase SQL editor, deploy the rps-visits Cloudflare Worker, then reload. The steps are in SUPABASE_SETUP.txt, Steps 5 and 6.", '<button type="button" class="btn primary" data-retry="visitors">I did it, check again</button>')
         : stateBox("is-error", "Couldn\u2019t load the visitor numbers", errText(st.e), '<button type="button" class="btn primary" data-retry="visitors">Try again</button>');
       return;
     }
-    var s = st.d || {}, n = R.days, daily = s.daily || [];
-    $("#vStamp").textContent = "Last " + n + " days, today included. Updated " + DTF.format(v.at || new Date()) + ". Days are UTC.";
-    var note = '<p class="vnote">How to read this: visitors are counted without cookies or IP addresses, using a code that changes every day, so someone who visits on two days counts twice in a longer range. Page views are every page opened. Your own visits count too. Nothing is counted for the admin pages.</p>';
+    var s = st.d || {}, n = R.days, daily = s.daily || [], kind = R.kind, K = KINDS[kind];
+    $("#vStamp").textContent = "Showing " + K.name.toLowerCase() + ": " + plural(s.unique_visitors, "visitor") + ", " + plural(s.page_views, "page view") +
+      ". Last " + n + " days, today included. Updated " + DTF.format(v.at || new Date()) + ". Days are UTC.";
+    var note = '<p class="vnote">How to read this: visitors are counted without cookies or IP addresses, using a code that changes every day, so someone who visits on two days counts twice in a longer range. Page views are every page opened. Your own visits count too. Nothing is counted for the admin pages. Bots are told apart by their network, user-agent and request headers; that is a good guess, not a certainty (someone on a VPN may be counted as a bot).</p>';
     if (!s.any_data) {
       body.innerHTML = stateBox("", "No visits recorded yet", "Nothing has been counted so far. Check that step5.sql was run and the rps-visits Worker is deployed (SUPABASE_SETUP.txt, Step 5), then open the public site in a normal window (not from localhost). The first visit shows up here within a few seconds; press Refresh.") + note;
       return;
     }
     var kpis = '<h2 class="sr-only">Key numbers for the last ' + n + " days</h2>" + '<dl class="kpis vkpis">' +
-      card("Unique visitors", num(s.unique_visitors), "each day\u2019s visitors added up") +
+      card(K.visitors, num(s.unique_visitors), "each day\u2019s visitors added up") +
       card("Page views", num(s.page_views), "pages opened") +
       card("Views per visitor", NF2.format(Number(s.views_per_visitor) || 0), "page views \u00f7 visitors") +
-      card("Visitors today", num(s.today_visitors), "so far today (UTC)") + "</dl>";
-    var chart = '<section class="panel chart-panel" aria-labelledby="h-vchart"><h2 id="h-vchart" class="panel-title">Visitors and page views per day, last ' + n + " days</h2>" + visitorChart(daily, n) + "</section>";
+      card(K.today, num(s.today_visitors), "so far today (UTC)") + "</dl>";
+    var chart = '<section class="panel chart-panel" aria-labelledby="h-vchart"><h2 id="h-vchart" class="panel-title">' + K.chart + " and page views per day, last " + n + " days</h2>" + visitorChart(daily, n) + "</section>";
+    var botsHTML = "";
+    if (kind === "human") {
+      botsHTML = '<section class="panel vbots" aria-labelledby="h-vbots"><div><h2 id="h-vbots" class="panel-title">Bots</h2><p class="vbots-t">' +
+        (Number(s.bot_views) ? "<strong>" + esc(botVisits(s.bot_views)) + "</strong> filtered out of these numbers, last " + n + " days." : "No bot visits in the last " + n + " days.") + "</p></div>" +
+        (Number(s.bot_views) ? '<button type="button" class="btn secondary" id="vSeeBots">View bots</button>' : "") + "</section>";
+    } else if (kind === "bot") {
+      var why = s.reasons || [], whyMax = Math.max.apply(null, why.map(function (r) { return Number(r.views); }).concat([0]));
+      botsHTML = '<section class="panel vwhy" aria-labelledby="h-vwhy"><h2 id="h-vwhy" class="panel-title">Why flagged</h2><p class="panel-sub">The first rule each visit matched.</p>' +
+        (!why.length ? '<p class="muted vnone">No bot visits in this period.</p>' : vTable("Bot visits by reason in the last " + n + " days", "Reason", why.map(function (r) {
+          var t = REASONS[r.reason] || [r.reason, ""];
+          return '<tr><th scope="row">' + esc(t[0]) + ' <span class="vsub">' + esc(t[1]) + "</span>" + bar(Number(r.views), whyMax) + '</th><td class="num">' + num(r.views) + '</td><td class="num">' + num(r.visitors) + "</td></tr>";
+        }).join(""))) + "</section>";
+    }
 
     var pages = R.pages.ok ? (R.pages.d || []) : null, refs = R.refs.ok ? (R.refs.d || []) : null, devs = R.devs.ok ? (R.devs.d || []) : null, ctry = R.ctry.ok ? (R.ctry.d || []) : null;
     function panel(id, title, sub, inner) { return '<section class="panel" aria-labelledby="' + id + '"><h2 id="' + id + '" class="panel-title">' + esc(title) + '</h2><p class="panel-sub">' + sub + "</p>" + inner + "</section>"; }
@@ -880,9 +910,9 @@
       panel("h-vpages", "Top posts and pages", "The ten most viewed. Post titles come from the site\u2019s posts.", pagesHTML) +
       panel("h-vrefs", "Top referrers", "The website each visit came from (its domain only).", refsHTML) +
       panel("h-vdevs", "Devices", "Phone, tablet or computer, guessed from the browser; the browser text itself is never saved.", devsHTML) + "</div>";
-    var world = '<section class="panel vmap-panel" aria-labelledby="h-vctry"><h2 id="h-vctry" class="panel-title">Visitors by country</h2>' +
+    var world = '<section class="panel vmap-panel" aria-labelledby="h-vctry"><h2 id="h-vctry" class="panel-title">' + K.country + "</h2>" +
       '<p class="panel-sub">Where visitors connected from, last ' + n + ' days. The country comes from the network edge; the address itself is never stored.</p>' + ctryHTML + "</section>";
-    body.innerHTML = kpis + chart + world + grid + note;
+    body.innerHTML = kpis + botsHTML + chart + world + grid + note;
   }
 
   /* World map (data/world-map.json: Natural Earth outlines pre-converted to SVG paths by tools/build-world-map.mjs; no library, no CDN) */
@@ -893,7 +923,7 @@
   }
   function countrySection(rows, world, n) {
     var v = S.v;
-    if (!rows.length) return '<p class="muted vnone">No country data yet. A country is recorded for each visit when the counting service can tell where the connection came from (it uses Cloudflare\u2019s country code). Nothing has arrived in this period, so there is no map. Everything else on this page works without it.</p>';
+    if (!rows.length) return '<p class="muted vnone">No country data for this selection. A country is recorded for each visit when the counting service can tell where the connection came from (it uses Cloudflare\u2019s country code). With none in this period there is no map.</p>';
     var total = rows.reduce(function (a, r) { return a + Number(r.visitors); }, 0);
     rows = rows.slice().sort(function (a, b) { return Number(b.visitors) - Number(a.visitors) || Number(b.views) - Number(a.views) || (a.country < b.country ? -1 : 1); });
     var max = Math.max.apply(null, rows.map(function (r) { return Number(r.visitors); }));
@@ -1006,6 +1036,20 @@
   }
   $$('#vRange input[name="vr"]').forEach(function (r) {
     r.addEventListener("change", function () { if (!r.checked) return; S.v.days = Number(r.value) || 30; loadVisitors(); });
+  });
+  function setKind(kind) {
+    S.v.kind = kind;
+    try { localStorage.setItem(KIND_KEY, kind); } catch (e) { /* storage blocked: remembered until the page closes */ }
+    loadVisitors();
+  }
+  $$('#vKind input[name="vk"]').forEach(function (r) {
+    r.checked = r.value === (S.v.kind || "human");
+    r.addEventListener("change", function () { if (r.checked) setKind(r.value); });
+  });
+  document.addEventListener("click", function (e) {
+    if (!(e.target.closest && e.target.closest("#vSeeBots"))) return;
+    var r = $('#vKind input[value="bot"]');
+    r.checked = true; r.focus(); setKind("bot");          /* the button goes away with the repaint, so focus moves to the switch */
   });
   $("#refreshVis").addEventListener("click", function () { loadVisitors({ keep: true }); loadVisitorCard(); });
 

@@ -173,8 +173,8 @@
   "flair.Certification": "資格",
   "flair.Meta": "メタ",
 
-  "feed.title": "PranjalSapkota",
-  "feed.titleFlair": "{flair}の投稿 · PranjalSapkota",
+  "feed.title": "Pranjal Sapkota · r/PranjalSapkota",
+  "feed.titleFlair": "{flair}の投稿 · Pranjal Sapkota · r/PranjalSapkota",
   "feed.sortLabel": "投稿の並べ替え",
   "feed.filterLabel": "フレアで絞り込む",
   "feed.listLabel": "投稿",
@@ -190,7 +190,7 @@
 
   "post.pinned": "モデレーターが固定",
   "post.titleStatic": "投稿 · r/PranjalSapkota",
-  "post.title": "{title} : r/PranjalSapkota",
+  "post.title": "{title} · Pranjal Sapkota",
   "post.notFoundTitle": "投稿が見つかりません · r/PranjalSapkota",
   "post.notFound": "この投稿は存在しません",
   "post.notFoundHint": "削除されたか、リンクが間違っている可能性があります。",
@@ -320,7 +320,7 @@
 
   "privacy.title": "プライバシーノート · r/PranjalSapkota",
   "privacy.h1": "プライバシーノート",
-  "privacy.updated": "短く、わかりやすく。最終更新：2026年12月（匿名の訪問数カウントを追加）。",
+  "privacy.updated": "短く、わかりやすく。最終更新：2026年12月（ボットの判別を追加）。",
   "privacy.intro": "このサイトを読むのにアカウントは必要ありません。アカウントは、GitHub でのログイン、プロフィールページの作成、コメント、投票のためだけのものです。",
   "privacy.hStored": "ログイン時に保存される情報",
   "privacy.liGithub": "<strong>GitHub プロフィールから：</strong>GitHub のユーザー名、表示名、アバターの URL。",
@@ -338,6 +338,7 @@
   "privacy.hVisits": "訪問数のカウント（アカウント不要）",
   "privacy.visits": "このサイトがどれくらい読まれているかを把握するため、ページの表示は匿名でカウントされます。アカウントの有無にかかわらずすべての訪問者が対象で、Do Not Track や Global Privacy Control を有効にしている方も含まれます。Cookie は使いません。",
   "privacy.liVisitStored": "<strong>1回の表示で保存されるもの：</strong>日付、表示されたページ（開いた投稿を除き、クエリ文字列は含みません）、参照元サイト（google.com のようなドメインのみ、または「direct」）、おおまかな端末の種類（スマートフォン・タブレット・パソコン）、国、そして下で説明するランダムに見えるコード（ハッシュ）です。",
+  "privacy.liVisitBot": "<strong>ボット：</strong>自動アクセスとみられる訪問も、ボットとして印を付けて保存します。判定には、接続元ネットワークの種類（クラウドのデータセンターなど）とリクエストのいくつかの技術情報を確認します。保存するのはラベル（人かボットか、と短い理由）だけで、ネットワークやそれらの情報は保存しません。",
   "privacy.liVisitNot": "<strong>保存されないもの：</strong>IPアドレス、ブラウザーのユーザーエージェントの全文、Cookie、ブラウザーに保存されるID。ある日の訪問を翌日の訪問と結びつけるものは何もありません。",
   "privacy.liVisitHash": "<strong>「ユニーク訪問者」の数え方：</strong>IPアドレスとブラウザー情報を、毎日（UTC）入れ替わり古いものは削除される秘密のランダムなソルトと混ぜ、一方向ハッシュ（SHA-256。Plausible Analytics と同じ方式）にかけます。保存されるのはそのハッシュだけなので、IPアドレスに戻すことも、別の日のハッシュと照合することもできません。IPアドレスはその計算のためにメモリ上でのみ使われ、保存されません。",
   "privacy.liVisitWhere": "<strong>誰がどこで数えるか：</strong>カウントは小さな Cloudflare Worker が行います。ページが要求されたときにネットワークの端で行うか、予備として、ページが送る小さなメッセージ（ページのアドレスと参照元サイトのみ）で行います。国は接続から Cloudflare が提供します。合計を見られるのはモデレーターだけで、モデレーションツール内で表示されます。",

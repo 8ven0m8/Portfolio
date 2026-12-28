@@ -18,6 +18,18 @@
     });
   }
 
+  /* Post addresses. /p/<slug>/ is the canonical page of a post (built by tools/build-sitemap.mjs); post.html?id=<slug> still works. */
+  window.RPS_POST = {
+    url: function (id) { return "/p/" + encodeURIComponent(id) + "/"; },
+    current: function () {   // the id of the post page being read, or null
+      return document.body.getAttribute("data-post-id") || new URLSearchParams(location.search).get("id");
+    },
+    relink: function (html) {   // links written as post.html?id=x inside post and comment text
+      return String(html || "").replace(/href="post\.html\?id=([A-Za-z0-9_-]+)(#[^"]*)?"/g,
+        function (all, id, hash) { return 'href="/p/' + id + "/" + (hash || "") + '"'; });
+    }
+  };
+
   /* Made-up users (post authors and seed commenters) get a picture from images/avatars/, listed in data/avatars.json.
    * Round-robin in order of first appearance (posts in file order, each post's author first, then its comments depth-first),
    * so a name always maps to the same picture on every page. window.AVATAR_MAP: lowercase name -> image path.

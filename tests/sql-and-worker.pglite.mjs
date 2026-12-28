@@ -1,4 +1,4 @@
-// Behaviour checks for supabase/step5.sql (visitor analytics) in pglite, on top of schema.sql + step2..4, plus an end-to-end run of the Worker
+// Behaviour checks for supabase/step5.sql and step6.sql (visitor analytics, bot filtering) in pglite, on top of schema.sql + step2..4, plus an end-to-end run of the Worker
 // (worker/visits/src/index.js) against that database. Needs @electric-sql/pglite (not a dependency of the site):
 //   from the repo root:  npm i --no-save @electric-sql/pglite  &&  node tests/sql-and-worker.pglite.mjs     (then delete node_modules/)
 import { PGlite } from "@electric-sql/pglite";
@@ -202,7 +202,67 @@ for (const c of CALLS) {
 }
 ok((await svc("select public.admin_visitor_stats(7)")).err !== undefined, "even the service role cannot use the admin functions (no is_admin)");
 
-// ---- 8. end to end: the REAL edge function handler -> pglite as service_role. No IP / user-agent may land anywhere.
+// ---- 8. step6: bot filtering
+const step6 = fs.readFileSync(process.env.STEP6 || R + "step6.sql", "utf8");
+await db.exec("delete from public.page_views");
+const H = n => sha("bf" + n);
+const old = (h, path, ref, c, off = 0) => db.query("insert into public.page_views (day, path, referrer_domain, device, country, visitor_hash) values ((now() at time zone 'utc')::date - $1::int, $2, $3, 'desktop', $4, $5)", [off, path, ref, c, H(h)]);
+await old("us-home", "/", "direct", "US"); await old("us-home", "/", "direct", "US");   // bot: only "/", direct, US
+await old("cn-home", "/", "direct", "CN", 3);                                            // bot
+await old("np-home", "/", "direct", "NP");                                               // person: country
+await old("null-home", "/", "direct", null);                                             // person: no country
+await old("us-ref", "/", "google.com", "US");                                            // person: referrer
+await old("us-read", "/", "direct", "US"); await old("us-read", "/post", "direct", "US"); // person: read a post
+await old("de-home", "/", "direct", "DE", 1);                                            // bot on day 1 ...
+await old("de-home", "/post", "direct", "DE", 2);                                        // ... a different day is judged on its own
+const total = (await q("select count(*)::int n from public.page_views"))[0].n;
+const snap = async () => (await q("select visitor_hash h, day::text d, path, kind, bot_reason r from public.page_views order by id"));
+await db.exec(step6);
+const s1st = await snap();
+const flagged = [...new Set(s1st.filter(r => r.kind === "bot").map(r => r.h))].sort();
+ok(JSON.stringify(flagged) === JSON.stringify([H("us-home"), H("cn-home"), H("de-home")].sort()), "backfill marks exactly the home-only, direct, data-centre-country visitors");
+ok(s1st.filter(r => r.kind === "bot").length === 4 && s1st.every(r => (r.kind === "bot") === (r.r === "backfill_heuristic")) && s1st.length === total, "4 rows flagged backfill_heuristic, every row kept");
+await old("late-us", "/", "direct", "US");                                               // stored after step6: must never be relabelled
+await db.exec(step6);
+ok(JSON.stringify((await snap()).slice(0, total)) === JSON.stringify(s1st) && (await snap()).at(-1).kind === "human", "step6 again: nothing relabelled, not even a new row that looks like the backfill pattern");
+await db.exec(schema); for (const f of [step2, step3, step4, step5, step6]) await db.exec(f);
+await db.exec(step2); await db.exec(step3); await db.exec(step4); await db.exec(step5); await db.exec(step6);
+const sigs = (await q("select p.proname, count(*)::int n from pg_proc p where p.proname in ('admin_visitor_stats','admin_top_pages','admin_top_referrers','admin_devices','admin_countries') group by 1"));
+ok(sigs.length === 5 && sigs.every(x => x.n === 1), "schema + step2..6 run twice: exactly one version of each visitor function");
+ok((await q("select count(*)::int n from pg_indexes where indexname='page_views_kind_day_idx'"))[0].n === 1, "kind index exists");
+for (const [k, r] of [["robot", null], ["bot", null], ["human", "ua"], ["bot", "nonsense"]]) {
+  const res = await svc("insert into public.page_views (path, device, visitor_hash, kind, bot_reason) values ('/', 'desktop', repeat('e',64), $1, $2)", [k, r]);
+  ok(res.err && /check constraint/i.test(res.err), `refused: kind ${k} with reason ${r}`);
+}
+await svc("insert into public.page_views (path, device, country, visitor_hash, kind, bot_reason) values ('/', 'mobile', 'SG', $1, 'bot', 'datacenter')", [H("sg")]);
+await svc("insert into public.page_views (path, device, country, visitor_hash, kind, bot_reason) values ('/u', 'tablet', 'US', $1, 'bot', 'ua')", [H("ua")]);
+{
+  const all = await q("select day::text d, visitor_hash h, path, country, device, referrer_domain ref, kind, bot_reason r from public.page_views");
+  const uniq = rs => new Set(rs.map(r => r.d + r.h)).size;
+  const stats = async k => (await me(ADM, "select public.admin_visitor_stats(30, $1) s", [k])).rows[0].s;
+  for (const k of ["human", "bot", "all"]) {
+    const rs = all.filter(r => k === "all" || r.kind === k), st = await stats(k);
+    ok(st.kind === k && st.page_views === rs.length && st.unique_visitors === uniq(rs) && st.daily.reduce((a, d) => a + d.views, 0) === rs.length, `stats(${k}): ${st.page_views} views, ${st.unique_visitors} visitors, series agrees`);
+    ok(st.human_views + st.bot_views === all.length && st.human_visitors === uniq(all.filter(r => r.kind === "human")) && st.bot_visitors === uniq(all.filter(r => r.kind === "bot")), `stats(${k}): the people / bot split is the same whatever the filter`);
+    ok(st.reasons.reduce((a, r) => a + r.views, 0) === all.filter(r => r.kind === "bot").length, `stats(${k}): reasons add up to the bot views`);
+    for (const [fn, args, col] of [["admin_top_pages", "30, 100", "path"], ["admin_top_referrers", "30, 100", "ref"], ["admin_devices", "30", "device"], ["admin_countries", "30, 100", "country"]]) {
+      const rows_ = (await me(ADM, `select * from public.${fn}(${args}, '${k}')`)).rows;
+      const want = col === "country" ? rs.filter(r => r.country) : rs;
+      ok(rows_.reduce((a, r) => a + Number(r.views), 0) === want.length, `${fn}(${k}) adds up to ${want.length} views`);
+    }
+  }
+  const def = (await me(ADM, "select public.admin_visitor_stats(30) s")).rows[0].s;
+  ok(def.kind === "human" && def.page_views === all.filter(r => r.kind === "human").length, "default kind is human");
+  ok((await me(ADM, "select public.admin_visitor_stats(30, null) s")).rows[0].s.kind === "human", "null kind = human");
+  ok((await me(ADM, "select public.admin_visitor_stats(30, 'x') s")).code === "22023", "unknown kind refused");
+  for (const c of ["admin_visitor_stats(7, 'bot')", "admin_top_pages(7, 5, 'bot')", "admin_top_referrers(7, 5, 'all')", "admin_devices(7, 'all')", "admin_countries(7, 5, 'bot')"]) {
+    const a = await me(VIS, `select * from public.${c}`), b = await anon(`select * from public.${c}`), d = await me("", `select * from public.${c}`);
+    ok(a.code === "42501" && /Only an admin/.test(a.err) && /permission denied/i.test(b.err || "") && /Only an admin/.test(d.err || ""), `non-admin, anon and no-uid refused: ${c}`);
+  }
+  ok((await me(VIS, "select kind from public.page_views")).err, "a visitor still cannot read the table");
+}
+
+// ---- 9. end to end: the REAL edge function handler -> pglite as service_role. No IP / user-agent may land anywhere.
 await db.exec("delete from public.page_views; delete from public.daily_salts");
 const sent = [];
 const fakeFetch = async (url, init) => {
@@ -237,9 +297,9 @@ await post({ path: "/admin/mod.html", referrer: "" });                          
 await post({ path: "/", referrer: "" }, { "user-agent": "Googlebot/2.1 (+http://www.google.com/bot.html)" });   // bot
 await post({ path: "/", referrer: "" }, { origin: "https://evil.example" });                              // other site
 await post("not json");                                                                                    // garbage
-const pv = await q("select path, post_id, referrer_domain, device, country, visitor_hash from public.page_views order by id");
+const pv = await q("select path, post_id, referrer_domain, device, country, visitor_hash, kind, bot_reason from public.page_views order by id");
 ok(r1.status === 204, "handler answers 204");
-ok(pv.length === 3, "3 rows stored: 2 from visitor one, 1 from visitor two; admin page, bot, other origin and garbage were skipped (stored " + pv.length + ")");
+ok(pv.length === 4 && pv[3].kind === "bot" && pv[3].bot_reason === "ua" && pv.slice(0, 3).every(r => r.kind === "human" && r.bot_reason === null), "3 people rows + Googlebot stored as bot/ua; admin page, other origin and garbage were skipped (stored " + pv.length + ")");
 ok(pv[0].path === "/post" && pv[0].post_id === "welcome" && pv[0].referrer_domain === "google.com" && pv[0].device === "mobile" && pv[0].country === "NP", "row 1: /post + post_id welcome, referrer reduced to google.com (no URL, no search words), mobile, NP");
 ok(pv[0].visitor_hash === pv[1].visitor_hash && pv[0].visitor_hash !== pv[2].visitor_hash, "same IP + user-agent on the same day = same hash; a different visitor = a different hash");
 ok(pv[2].path === "/" && pv[2].referrer_domain === "linkedin.com" && pv[2].device === "desktop" && pv[2].country === "DE", "row 3: / from linkedin.com on desktop, country DE taken from request.cf");
@@ -266,7 +326,7 @@ ok(salt2 !== salt && last !== pv[0].visitor_hash && (await q("select count(*)::i
   resetSaltCache();
   const routeW = makeWorker({ fetch: fakeFetch, origin: async () => new Response("<html>page</html>", { status: 200, headers: { "content-type": "text/html" } }) });
   const before = (await q("select count(*)::int n from public.page_views"))[0].n;
-  const rq = new Request("https://pranjalsapkota.com.np/post.html?id=fluxapply", { headers: { accept: "text/html", "user-agent": UA2, "cf-connecting-ip": IP2, "sec-fetch-dest": "document", referer: "https://news.ycombinator.com/item?id=1" } });
+  const rq = new Request("https://pranjalsapkota.com.np/post.html?id=fluxapply", { headers: { accept: "text/html", "accept-language": "en", "sec-ch-ua": '"Chromium";v="126"', "user-agent": UA2, "cf-connecting-ip": IP2, "sec-fetch-dest": "document", referer: "https://news.ycombinator.com/item?id=1" } });
   Object.defineProperty(rq, "cf", { value: { country: "JP", city: "Tokyo" } });
   const rres = await routeW.fetch(rq, ENVW, { waitUntil: p => pendW.push(p) }); await Promise.all(pendW.splice(0));
   const asset = new Request("https://pranjalsapkota.com.np/data/posts.json", { headers: { accept: "*/*", "user-agent": UA2, "cf-connecting-ip": IP2 } });
@@ -274,6 +334,11 @@ ok(salt2 !== salt && last !== pv[0].visitor_hash && (await q("select count(*)::i
   const last2 = (await q("select path, post_id, referrer_domain, device, country from public.page_views order by id desc limit 1"))[0];
   ok(rres.status === 200 && (await rres.text()) === "<html>page</html>" && (await q("select count(*)::int n from public.page_views"))[0].n === before + 1, "route mode: the page passes through and exactly one row is added (the asset request adds none)");
   ok(last2.path === "/post" && last2.post_id === "fluxapply" && last2.referrer_domain === "news.ycombinator.com" && last2.device === "desktop" && last2.country === "JP", "route mode: row is /post + fluxapply, news.ycombinator.com, desktop, country JP from request.cf");
+  const dc = new Request("https://pranjalsapkota.com.np/", { headers: { accept: "text/html", "accept-language": "en", "user-agent": UA1, "cf-connecting-ip": IP1 } });
+  Object.defineProperty(dc, "cf", { value: { country: "US", asn: 16509, asOrganization: "Amazon.com, Inc." } });
+  await routeW.fetch(dc, ENVW, { waitUntil: p => pendW.push(p) }); await Promise.all(pendW.splice(0));
+  const last3 = (await q("select to_jsonb(p) j from public.page_views p order by id desc limit 1"))[0].j;
+  ok(last3.kind === "bot" && last3.bot_reason === "datacenter" && !/16509|Amazon/.test(JSON.stringify(last3)), "route mode: an AWS request is stored as bot/datacenter, without the network");
   const dump2 = JSON.stringify(await q("select to_jsonb(p) j from public.page_views p")) + JSON.stringify(await q("select to_jsonb(s) j from public.daily_salts s"));
   ok(!dump2.includes(IP2) && !dump2.includes("Tokyo") && !dump2.includes("X11") && !dump2.includes("item?id"), "route mode: no IP, city, user-agent text or referrer URL anywhere in the database");
 }

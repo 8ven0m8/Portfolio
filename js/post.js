@@ -1,4 +1,4 @@
-/* r/PranjalSapkota: single post page (post.html?id=<slug>). */
+/* r/PranjalSapkota: single post page (/p/<slug>/, or post.html?id=<slug>). */
 window.RPS_DATA.then(function () {
   "use strict";
   var R = window.RPS, $ = R.$, esc = R.esc, ico = R.ico;
@@ -8,7 +8,7 @@ window.RPS_DATA.then(function () {
   R.boot();
   R.setRailActive("");
 
-  var id = new URLSearchParams(location.search).get("id");
+  var id = window.RPS_POST.current();
   var post = POSTS.filter(function (p) { return p.id === id; })[0];
   var main = $("#main");
 
@@ -35,7 +35,7 @@ window.RPS_DATA.then(function () {
       '<div class="c-main">' +
       '<div class="c-head"><span class="c-author' + (op ? " is-op" : "") + '">' + esc(c.a) + "</span>" + (op ? '<span class="op-badge" title="' + TH("comment.opTitle") + '">' + TH("comment.op") + "</span>" : "") + (mod ? '<span class="mod-badge" title="' + TH("comment.modTitle") + '">' + TH("comment.mod") + "</span>" : "") +
       '<button type="button" class="c-expand" data-collapse aria-label="' + TH("comment.expand") + '">' + ico("chevron", 14) + (n ? "<span>" + TH("comment.replies", { count: n }) + "</span>" : "") + "</button></div>" +
-      '<div class="c-body">' + c.b + "</div>" +
+      '<div class="c-body">' + window.RPS_POST.relink(c.b) + "</div>" +
       '<div class="c-actions">' + R.voteHTML(key, c.v) +
       (R.auth.enabled ? '<button type="button" class="pill" data-act="reply" data-ref="s:' + key.slice(2) + '">' + ico("comment", 18) + "<span>" + TH("comment.reply") + "</span></button>" : "") +
       '<button type="button" class="pill" data-share="' + post.id + '">' + ico("share", 18) + "<span>" + TH("share.label") + "</span></button></div>" +
@@ -59,7 +59,7 @@ window.RPS_DATA.then(function () {
   h += '<article class="post-full">' +
     "<h1>" + esc(post.title) + "</h1>" +
     '<a class="flair" data-f="' + post.flair + '" href="index.html?flair=' + post.flair + '">' + esc(R.flairLabel(post.flair)) + "</a>" +
-    '<div class="post-body">' + post.body + "</div>";
+    '<div class="post-body">' + window.RPS_POST.relink(post.body) + "</div>";
 
   if (post.gallery && post.gallery.length) {
     h += '<div class="media-gal">' + R.gallery.html(post.gallery, { eager: true }) + "</div>";
@@ -78,7 +78,7 @@ window.RPS_DATA.then(function () {
     }).join("") + "</ul>";
   }
   h += '<div class="pc-actions">' + R.voteHTML("p:" + post.id, post.votes) +
-    '<a class="pill" href="#comments" aria-label="' + esc(T("comments.count", { count: total })) + '">' + ico("comment", 18) + '<span id="postCommentCount">' + NUM(total) + "</span></a>" +
+    '<a class="pill" href="' + location.pathname + location.search + '#comments" aria-label="' + esc(T("comments.count", { count: total })) + '">' + ico("comment", 18) + '<span id="postCommentCount">' + NUM(total) + "</span></a>" +
     '<button type="button" class="pill" data-share="' + post.id + '">' + ico("share", 18) + "<span>" + TH("share.label") + "</span></button></div></article>";
 
   h += '<section id="comments" class="comments" aria-labelledby="commentsTitle">' +
@@ -92,11 +92,18 @@ window.RPS_DATA.then(function () {
   window.RPS_COMMENTS.mountThread(post, total);   // js/comments.js: composer + real comments + vote totals, on top of the seed ones above
 
   document.title = T("post.title", { title: post.title });
-  var desc = R.stripTags(post.body).replace(/\s+/g, " ").trim().slice(0, 200);
-  var md = document.querySelector('meta[name="description"]');
-  if (md) md.setAttribute("content", desc);
-  var og = document.querySelector('meta[property="og:title"]');
-  if (og) og.setAttribute("content", post.title);
+  /* The /p/ pages ship these tags already; post.html?id= gets them here, with the /p/ page as canonical. */
+  if (!document.body.hasAttribute("data-post-id")) {
+    var desc = R.stripTags(post.body).replace(/\s+/g, " ").trim().slice(0, 155);
+    var md = document.querySelector('meta[name="description"]');
+    if (md) md.setAttribute("content", desc);
+    var og = document.querySelector('meta[property="og:title"]');
+    if (og) og.setAttribute("content", post.title);
+    var canon = document.createElement("link");
+    canon.rel = "canonical";
+    canon.href = "https://pranjalsapkota.com.np" + window.RPS_POST.url(post.id);
+    document.head.appendChild(canon);
+  }
 
   /* "..." post menu: same disclosure pattern as the top bar's "..." (closes on outside click / Escape / item click). */
   (function () {

@@ -44,6 +44,8 @@
         var m = /[?&]id=([A-Za-z0-9_-]{1,64})(?:&|$)/.exec(loc.search || "");
         if (m) path += "?id=" + m[1];
       }
+      var p = /^\/p\/([A-Za-z0-9_-]{1,64})\/?$/.exec(path);
+      if (p) path = "/post.html?id=" + p[1];
       var ref = "";
       try {
         if (document.referrer) {

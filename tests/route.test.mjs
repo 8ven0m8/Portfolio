@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
-import { makeWorker, resetSaltCache, pageRequest, optedOut, isPrefetch, countableStatus, cfSaysBot, SITE } from "../worker/visits/src/index.js";
+import { makeWorker, resetSaltCache, pageRequest, cleanPath, optedOut, isPrefetch, countableStatus, SITE } from "../worker/visits/src/index.js";
 
 const R = new URL("../", import.meta.url).pathname;
 const CHROME = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
@@ -13,7 +13,7 @@ const ENV = { SUPABASE_URL: "https://proj.supabase.co", SUPABASE_SERVICE_ROLE_KE
 const URLBASE = "https://" + SITE;
 
 function mk(url, { method = "GET", headers = {}, cf = { country: "NP", city: "Kathmandu" } } = {}) {
-  const req = new Request(url.startsWith("http") ? url : URLBASE + url, { method, headers: { accept: HTML, "user-agent": CHROME, "cf-connecting-ip": "198.51.100.7", "sec-fetch-dest": "document", "sec-fetch-mode": "navigate", ...headers } });
+  const req = new Request(url.startsWith("http") ? url : URLBASE + url, { method, headers: { accept: HTML, "user-agent": CHROME, "cf-connecting-ip": "198.51.100.7", "accept-language": "en-US", "sec-ch-ua": '"Chromium";v="126"', "sec-fetch-dest": "document", "sec-fetch-mode": "navigate", ...headers } });
   if (cf) Object.defineProperty(req, "cf", { value: cf });
   return req;
 }
@@ -38,12 +38,13 @@ function rig({ status = 200, failDb = false, delay = null } = {}) {
 const rows = c => c.filter(x => x.url.endsWith("/rest/v1/page_views")).map(x => JSON.parse(x.body));
 
 test("pageRequest: only GET navigations to the four page URLs on the site's own host", () => {
-  const ok = { "/": ["/", null], "/index.html": ["/", null], "/post.html?id=welcome": ["/post", "welcome"], "/post?id=fluxapply&x=1": ["/post", "fluxapply"], "/u.html?name=bob": ["/u", null], "/privacy.html": ["/privacy", null], "/privacy": ["/privacy", null] };
+  const ok = { "/": ["/", null], "/index.html": ["/", null], "/post.html?id=welcome": ["/post", "welcome"], "/post?id=fluxapply&x=1": ["/post", "fluxapply"], "/u.html?name=bob": ["/u", null], "/privacy.html": ["/privacy", null], "/privacy": ["/privacy", null],
+    "/p/welcome/": ["/post", "welcome"], "/p/welcome": ["/post", "welcome"], "/p/agents-for-all/index.html?utm=x": ["/post", "agents-for-all"] };
   for (const [u, [p, id]] of Object.entries(ok)) assert.deepEqual(pageRequest(mk(u)), { path: p, post_id: id }, u);
   assert.ok(pageRequest(mk("https://www." + SITE + "/")), "www host");
-  for (const u of ["/admin/", "/admin", "/admin/mod.html", "/admin/index.html", "/admin/config.yml", "/css/reddit.css", "/js/v.js", "/data/posts.json", "/data/i18n/en.json", "/images/photo.webp", "/images/favicon.ico", "/resume.pdf", "/CNAME", "/nope", "/post.html/extra", "/robots.txt"])
+  for (const u of ["/admin/", "/admin", "/admin/mod.html", "/admin/index.html", "/admin/config.yml", "/css/reddit.css", "/js/v.js", "/data/posts.json", "/data/i18n/en.json", "/images/photo.webp", "/images/favicon.ico", "/resume.pdf", "/CNAME", "/nope", "/post.html/extra", "/robots.txt", "/p/", "/p/welcome/extra", "/p/a.b/", "/sitemap.xml"])
     assert.equal(pageRequest(mk(u)), null, u);
-  assert.equal(pageRequest(mk("/", { method: "HEAD" })), null, "HEAD");
+  assert.deepEqual(pageRequest(mk("/", { method: "HEAD", headers: { accept: "*/*" } })), { path: "/", post_id: null }, "HEAD (stored as a bot)");
   assert.equal(pageRequest(mk("/", { method: "POST" })), null, "POST");
   assert.equal(pageRequest(mk("https://rps-visits.x.workers.dev/")), null, "other host");
   assert.equal(pageRequest(mk("https://evil.example/")), null, "other host");
@@ -53,7 +54,7 @@ test("pageRequest: only GET navigations to the four page URLs on the site's own 
   assert.ok(pageRequest(mk("/", { headers: { "sec-fetch-dest": "document" } })));
 });
 
-test("filters: prefetch/prerender headers, DNT / Sec-GPC with the env toggle, statuses, Cloudflare bot score", () => {
+test("filters: prefetch/prerender headers, DNT / Sec-GPC with the env toggle, statuses", () => {
   const H = o => new Headers(o);
   for (const h of [{ "sec-purpose": "prefetch" }, { "sec-purpose": "prefetch;prerender" }, { purpose: "prefetch" }, { "x-purpose": "preview" }, { "x-moz": "prefetch" }]) assert.equal(isPrefetch(H(h)), true, JSON.stringify(h));
   assert.equal(isPrefetch(H({})), false);
@@ -64,8 +65,6 @@ test("filters: prefetch/prerender headers, DNT / Sec-GPC with the env toggle, st
   assert.equal(optedOut(H({ dnt: "1", "sec-gpc": "1" }), { RESPECT_PRIVACY_SIGNALS: "false" }), false, "toggle off");
   assert.equal(optedOut(H({ dnt: "1" }), { RESPECT_PRIVACY_SIGNALS: "FALSE" }), false);
   assert.deepEqual([200, 304, 301, 302, 404, 403, 500, 206].map(countableStatus), [true, true, false, false, false, false, false, false]);
-  assert.equal(cfSaysBot(undefined), false); assert.equal(cfSaysBot({}), false);
-  assert.equal(cfSaysBot({ botManagement: { score: 5 } }), true); assert.equal(cfSaysBot({ botManagement: { score: 80 } }), false); assert.equal(cfSaysBot({ botManagement: { verifiedBot: true, score: 99 } }), true);
 });
 
 test("route: a real page view is recorded (country from cf, referrer domain from Referer, post id) and the response goes through untouched", async () => {
@@ -78,8 +77,8 @@ test("route: a real page view is recorded (country from cf, referrer domain from
   assert.equal(res.headers.get("cache-control"), "max-age=600"); assert.equal(res.headers.get("etag"), '"abc"'); assert.equal(res.headers.get("content-type"), "text/html; charset=utf-8");
   assert.equal(res.headers.get("server-timing"), "v", "the only addition: the 'already counted' marker for js/v.js");
   const [row] = rows(t.dbCalls); assert.equal(rows(t.dbCalls).length, 1);
-  assert.deepEqual(Object.keys(row).sort(), ["country", "device", "path", "post_id", "referrer_domain", "visitor_hash"]);
-  assert.deepEqual({ ...row, visitor_hash: "…" }, { path: "/post", post_id: "welcome", referrer_domain: "linkedin.com", device: "desktop", country: "NP", visitor_hash: "…" });
+  assert.deepEqual(Object.keys(row).sort(), ["bot_reason", "country", "device", "kind", "path", "post_id", "referrer_domain", "visitor_hash"]);
+  assert.deepEqual({ ...row, visitor_hash: "…" }, { path: "/post", post_id: "welcome", referrer_domain: "linkedin.com", device: "desktop", country: "NP", kind: "human", bot_reason: null, visitor_hash: "…" });
   const all = JSON.stringify(t.dbCalls);
   for (const leak of ["198.51.100.7", "Mozilla", "X11", "Linux", "Chrome", "secret", "Kathmandu", "utm"]) assert.ok(!all.includes(leak), "leaked " + leak);
 });
@@ -96,24 +95,30 @@ test("route: everything that is not a page view is passed through as the very sa
     const t = rig(); const res = await t.run(mk(u, { headers: { accept: u.endsWith("json") ? "application/json" : "*/*", "sec-fetch-dest": "empty" } })); await t.settle();
     assert.equal(res, t.originResponse, u + ": identical response object"); assert.equal(t.dbCalls.length, 0, u); assert.equal(res.headers.get("server-timing"), null, u);
   }
-  const t = rig(); const res = await t.run(mk("/", { method: "HEAD" })); await t.settle();
-  assert.equal(res, t.originResponse); assert.equal(t.dbCalls.length, 0, "HEAD");
+  const t = rig(); await t.run(mk("/", { method: "HEAD" })); await t.settle();
+  assert.deepEqual(rows(t.dbCalls).map(r => [r.kind, r.bot_reason]), [["bot", "headers"]], "HEAD is stored as a bot");
   // /admin as an HTML navigation is still excluded
   const a = rig(); const r2 = await a.run(mk("/admin/")); await a.settle(); assert.equal(r2, a.originResponse); assert.equal(a.dbCalls.length, 0);
 });
 
-test("route: prefetch / prerender, bots and Cloudflare bot scores are not recorded (the page still loads, and is marked)", async () => {
-  const cases = [
-    ["Sec-Purpose prefetch", { "sec-purpose": "prefetch" }, undefined], ["Purpose prefetch", { purpose: "prefetch" }, undefined], ["X-Moz", { "x-moz": "prefetch" }, undefined],
-    ["Googlebot", { "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" }, undefined], ["headless", { "user-agent": CHROME.replace("Chrome", "HeadlessChrome") }, undefined],
-    ["empty UA", { "user-agent": "" }, undefined], ["cf bot score 5", {}, { country: "NP", botManagement: { score: 5 } }], ["cf verified bot", {}, { country: "NP", botManagement: { verifiedBot: true } }],
-    ["no ip", { "cf-connecting-ip": "" }, undefined]
-  ];
-  for (const [name, h, cf] of cases) {
-    const t = rig(); const res = await t.run(mk("/", { headers: h, cf: cf || { country: "NP" } })); await t.settle();
+test("route: prefetch / prerender and requests with no IP are not recorded; bots are recorded as bots", async () => {
+  for (const [name, h] of [["Sec-Purpose prefetch", { "sec-purpose": "prefetch" }], ["Purpose prefetch", { purpose: "prefetch" }], ["X-Moz", { "x-moz": "prefetch" }], ["no ip", { "cf-connecting-ip": "" }]]) {
+    const t = rig(); const res = await t.run(mk("/", { headers: h })); await t.settle();
     assert.equal(res.status, 200, name); assert.equal(await res.text(), "<!doctype html><title>page</title><p>hello</p>", name); assert.equal(t.dbCalls.length, 0, name + ": no database call");
   }
-  const t = rig(); await t.run(mk("/", { cf: { country: "NP", botManagement: { score: 80 } } })); await t.settle(); assert.equal(rows(t.dbCalls).length, 1, "human score is counted");
+  const cases = [
+    ["ua", { "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" }, { country: "US" }],
+    ["ua", { "user-agent": "" }, { country: "US" }],
+    ["verified_bot", {}, { country: "US", botManagement: { verifiedBot: true } }],
+    ["headers", {}, { country: "US", botManagement: { score: 5 } }],
+    ["datacenter", {}, { country: "DE", asn: 24940, asOrganization: "Hetzner Online GmbH" }],
+  ];
+  for (const [reason, h, cf] of cases) {
+    const t = rig(); await t.run(mk("/", { headers: h, cf })); await t.settle();
+    const [row] = rows(t.dbCalls);
+    assert.deepEqual([row.kind, row.bot_reason], ["bot", reason]);
+    const all = JSON.stringify(t.dbCalls); assert.ok(!all.includes("24940") && !all.includes("Hetzner"), "the network is not stored");
+  }
 });
 
 test("route: DNT / Sec-GPC visitors ARE counted by default (RESPECT_PRIVACY_SIGNALS=false); \"true\" switches the opt-out on", async () => {
@@ -195,4 +200,13 @@ test("v.js: own-site referrer becomes empty; no storage or cookie API is touched
   assert.equal(JSON.parse(runV({ referrer: "https://pranjalsapkota.com.np/post.html?id=x" }).sent[0][1]).referrer, "");
   const src = fs.readFileSync(R + "js/v.js", "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
   assert.ok(!/localStorage|sessionStorage|document\.cookie|indexedDB/.test(src));
+});
+
+test("v.js fallback: a /p/<slug>/ page reports the same post_id as post.html?id=<slug>", () => {
+  for (const pathname of ["/p/welcome/", "/p/welcome"]) {
+    const { sent } = runV({ pathname, search: "?utm=1" });
+    const body = JSON.parse(sent[0][1]);
+    assert.equal(body.path, "/post.html?id=welcome", pathname);
+    assert.deepEqual(cleanPath(body.path), cleanPath(pathname), pathname);
+  }
 });

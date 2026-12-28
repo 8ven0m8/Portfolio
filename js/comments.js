@@ -464,7 +464,7 @@
     (window.POSTS || []).forEach(function (p) { posts[p.id] = p; });
     el.innerHTML = '<ul class="pc-list">' + data.rows.map(function (r) {
       var p = posts[r.post_id], sc = data.scores[r.id] || 0;
-      var href = "post.html?id=" + encodeURIComponent(r.post_id) + "#rc-" + r.id;
+      var href = window.RPS_POST.url(r.post_id) + "#rc-" + r.id;
       return '<li class="pc-item"><div class="pc-meta"><a class="pc-post" href="' + esc(href) + '">' + (p ? esc(p.title) : TH("profile.aPost")) + "</a>" +
         '<span class="muted">&bull; <span title="' + esc(full(r.created_at)) + '">' + esc(ago(r.created_at)) + "</span>" + (r.edited_at ? " " + TH("comment.edited") : "") + "</span></div>" +
         '<p class="pc-text">' + esc(r.body) + '</p><div class="pc-score muted" aria-label="' + esc(T("score.aria", { n: sc })) + '">' + R().ico("up", 14) + "<span>" + TH("profile.points", { count: sc, valueHtml: esc(R().fmt(sc)) }) + "</span></div></li>";

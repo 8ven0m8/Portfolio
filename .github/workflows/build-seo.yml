@@ -1,0 +1,46 @@
+# Keeps sitemap.xml and the per-post pages in p/ in step with the posts. The CMS saves data/posts.json as a commit,
+# which starts this; it commits only the generated files back.
+name: Build sitemap and post pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - data/posts.json
+      - post.html
+      - tools/build-sitemap.mjs
+  workflow_dispatch:
+
+permissions:
+  contents: write   # to commit sitemap.xml and p/
+  pages: write      # to ask for a Pages rebuild (see the last step)
+
+concurrency:
+  group: build-seo
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate
+        run: node tools/build-sitemap.mjs
+
+      # A push made with GITHUB_TOKEN starts no workflows, so this cannot loop. Deliberately no "[skip ci]":
+      # it would also suppress the Pages deploy. Such a push does not start a "deploy from a branch" Pages build
+      # by itself either, so one is requested explicitly.
+      - name: Commit the generated files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -A -- sitemap.xml p
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Rebuild sitemap and post pages"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "::warning::Could not request a Pages build; the new pages go live with the next push."

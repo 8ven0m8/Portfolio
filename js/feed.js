@@ -42,7 +42,7 @@ window.RPS_DATA.then(function () {
   }
 
   function cardHTML(p) {
-    var href = "post.html?id=" + encodeURIComponent(p.id);
+    var href = window.RPS_POST.url(p.id);
     var h = '<article class="post-card' + (p.pinned ? " is-pinned" : "") + '">' +
       '<div class="pc-head">' + R.avatar(p.author, 24) +
       R.authorHTML(p.author, "pc-user") +

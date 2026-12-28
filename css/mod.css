@@ -275,6 +275,11 @@
 .vkpis { margin-top: 4px; }
 .vkpis .kpi:nth-child(1) { --acc: #648efc; } .vkpis .kpi:nth-child(2) { --acc: #c79bff; } .vkpis .kpi:nth-child(3) { --acc: #3ddc97; } .vkpis .kpi:nth-child(4) { --acc: #5fd0e6; }
 .vtoolbar { margin-top: 4px; }
+.vbots { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 16px; }
+.vbots-t { margin: 0; color: var(--text-2); font-size: var(--fs-14); line-height: var(--lh-14); }
+.vbots-t strong { color: var(--text); }
+.vwhy { margin-bottom: 16px; }
+.vwhy .vsub { display: block; }
 .spark-line.is-alt { stroke: var(--spark-2); stroke-width: 2; stroke-dasharray: 6 4; }
 .vlegend { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0 0 6px; padding: 0; list-style: none; color: var(--text-2); font-size: var(--fs-12); line-height: var(--lh-12); }
 .vlegend li { display: inline-flex; align-items: center; gap: 8px; }
@@ -416,6 +421,7 @@
   .mod-nav a .i { display: none; }   /* four labels fit the width; the icons would not */
 }
 @media (max-width: 420px) {
+  .vcard .vcard-bots { display: block; }
   .kpis { grid-template-columns: 1fr 1fr; }
   .kpi-sub { display: none; }
   .kpi-link { margin-top: 2px; }
