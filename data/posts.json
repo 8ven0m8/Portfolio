@@ -30,7 +30,7 @@
           "url": "resume.pdf"
         }
       ],
-      "body": "\n<p>Hi, I'm Pranjal. I'm a computer science engineering student at VIT Vellore (B.Tech, 2023 to 2027), based in Kathmandu, Nepal. I build agentic AI systems and full-stack products.</p>\n<p><strong>Currently:</strong> Intern at Channakya Software.</p>\n<h3>What's in this sub</h3>\n<p>This subreddit is my portfolio. Every piece of work is a post, and the flair tells you what kind:</p>\n<ul>\n  <li><strong>Research</strong>: <a href=\"post.html?id=faultbench\">FaultBench-Industrial</a> and <a href=\"post.html?id=pathogen-cnn-vs-vit\">CNNs vs Vision Transformers on pathogen plates</a></li>\n  <li><strong>Project</strong>: <a href=\"post.html?id=agents-for-all\">Agents for All</a>, <a href=\"post.html?id=fluxapply\">FluxApply</a>, the <a href=\"post.html?id=mcp-react-chatbot\">MCP ReAct chatbot</a>, <a href=\"post.html?id=smallllm\">SmallLLM</a> and <a href=\"post.html?id=credit-card-fraud\">Credit Card Fraud Detection</a></li>\n  <li><strong>Experience</strong>: <a href=\"post.html?id=vit-btech\">B.Tech at VIT</a> and <a href=\"post.html?id=independent-research\">independent research</a></li>\n  <li><strong>Certification</strong>: the <a href=\"post.html?id=quantum-ai-workshop\">Quantum AI workshop</a>, <a href=\"post.html?id=code-in-place\">Code in Place</a>, <a href=\"post.html?id=innovation-x\">INNOVATION-X</a> and the <a href=\"post.html?id=kaggle-certs\">Kaggle certs megathread</a></li>\n</ul>\n<h3>What I like working on</h3>\n<p>The whole pipeline, from a LangGraph node diagram on paper to a webhook firing in production. Outside coursework I've built LLM orchestration tools, deep learning systems, computer vision systems and reinforcement-learning simulations.</p>\n<h3>Housekeeping</h3>\n<p>Sort with Hot, New or Top, filter with the flair chips, or use the search box. The community rules are in the sidebar. For collaborations or questions, use <strong>Message the mods</strong>.</p>",
+      "body": "\n<p>Hi, I'm Pranjal. I'm a computer science engineering student at VIT Vellore (B.Tech, 2023 to 2027), based in Kathmandu, Nepal. I build agentic AI systems and full-stack products.</p>\n<p><strong>Currently:</strong> Intern at Channakya Software.</p>\n<h3>What's in this sub</h3>\n<p>This subreddit is my portfolio. Every piece of work is a post, and the flair tells you what kind:</p>\n<ul>\n  <li><strong>Research</strong>: <a href=\"post.html?id=faultbench\">FaultBench-Industrial</a> and <a href=\"post.html?id=pathogen-cnn-vs-vit\">CNNs vs Vision Transformers on pathogen plates</a></li>\n  <li><strong>Project</strong>: <a href=\"post.html?id=agents-for-all\">Agents for All</a>, <a href=\"post.html?id=arch-dotfiles\">Arch dotfiles</a>, <a href=\"post.html?id=fluxapply\">FluxApply</a>, the <a href=\"post.html?id=mcp-react-chatbot\">MCP ReAct chatbot</a>, <a href=\"post.html?id=smallllm\">SmallLLM</a> and <a href=\"post.html?id=credit-card-fraud\">Credit Card Fraud Detection</a></li>\n  <li><strong>Experience</strong>: <a href=\"post.html?id=vit-btech\">B.Tech at VIT</a> and <a href=\"post.html?id=independent-research\">independent research</a></li>\n  <li><strong>Certification</strong>: the <a href=\"post.html?id=quantum-ai-workshop\">Quantum AI workshop</a>, <a href=\"post.html?id=code-in-place\">Code in Place</a>, <a href=\"post.html?id=innovation-x\">INNOVATION-X</a> and the <a href=\"post.html?id=kaggle-certs\">Kaggle certs megathread</a></li>\n</ul>\n<h3>What I like working on</h3>\n<p>The whole pipeline, from a LangGraph node diagram on paper to a webhook firing in production. Outside coursework I've built LLM orchestration tools, deep learning systems, computer vision systems and reinforcement-learning simulations.</p>\n<h3>Housekeeping</h3>\n<p>Sort with Hot, New or Top, filter with the flair chips, or use the search box. The community rules are in the sidebar. For collaborations or questions, use <strong>Message the mods</strong>.</p>",
       "comments": [
         {
           "a": "u/namaste_stdout",
@@ -78,7 +78,7 @@
       "author": "u/factory_fault_fan",
       "flair": "Research",
       "pinned": false,
-      "hotRank": 2,
+      "hotRank": 3,
       "date": "2026-08-15",
       "dateLabel": "Aug 2026",
       "votes": 1523,
@@ -159,7 +159,7 @@
       "author": "u/no_hallucinations_pls",
       "flair": "Project",
       "pinned": false,
-      "hotRank": 3,
+      "hotRank": 4,
       "date": "2026-07-15",
       "dateLabel": "Jul 2026",
       "votes": 1187,
@@ -228,7 +228,7 @@
       "author": "u/tool_call_tinkerer",
       "flair": "Project",
       "pinned": false,
-      "hotRank": 4,
+      "hotRank": 5,
       "date": "2026-06-20",
       "dateLabel": "Jun 2026",
       "votes": 468,
@@ -288,7 +288,7 @@
       "author": "u/tiny_gpt_enjoyer",
       "flair": "Project",
       "pinned": false,
-      "hotRank": 5,
+      "hotRank": 6,
       "date": "2026-06-05",
       "dateLabel": "Jun 2026",
       "votes": 695,
@@ -352,7 +352,7 @@
       "author": "u/petri_dish_pixels",
       "flair": "Research",
       "pinned": false,
-      "hotRank": 6,
+      "hotRank": 7,
       "date": "2026-05-10",
       "dateLabel": "In progress",
       "votes": 311,
@@ -406,7 +406,7 @@
       "author": "u/threshold_tuner",
       "flair": "Project",
       "pinned": false,
-      "hotRank": 7,
+      "hotRank": 8,
       "date": "2026-03-10",
       "dateLabel": "Mar 2026",
       "votes": 233,
@@ -461,7 +461,7 @@
       "author": "u/vellore_sun_survivor",
       "flair": "Experience",
       "pinned": false,
-      "hotRank": 8,
+      "hotRank": 9,
       "date": "2023-08-01",
       "dateLabel": "2023 – 2027",
       "votes": 156,
@@ -502,7 +502,7 @@
       "author": "u/arxiv_at_3am",
       "flair": "Experience",
       "pinned": false,
-      "hotRank": 9,
+      "hotRank": 10,
       "date": "2025-01-01",
       "dateLabel": "2025 – now",
       "votes": 189,
@@ -541,7 +541,7 @@
       "author": "u/maybe_collapsed",
       "flair": "Certification",
       "pinned": false,
-      "hotRank": 10,
+      "hotRank": 11,
       "date": "2025-06-01",
       "votes": 97,
       "image": "/images/quantum-ai.webp",
@@ -587,7 +587,7 @@
       "author": "u/karel_walks_left",
       "flair": "Certification",
       "pinned": false,
-      "hotRank": 11,
+      "hotRank": 12,
       "date": "2025-05-01",
       "votes": 142,
       "image": "/images/codeinplace.png",
@@ -630,7 +630,7 @@
       "author": "u/chai_and_hackathons",
       "flair": "Certification",
       "pinned": false,
-      "hotRank": 12,
+      "hotRank": 13,
       "date": "2025-04-01",
       "votes": 118,
       "image": "/images/innovationx.png",
@@ -668,7 +668,7 @@
       "author": "u/leaderboard_lurker",
       "flair": "Certification",
       "pinned": false,
-      "hotRank": 13,
+      "hotRank": 14,
       "date": "2025-03-01",
       "votes": 74,
       "gallery": [
@@ -762,7 +762,7 @@
       "author": "u/org_chart_enjoyer",
       "flair": "Project",
       "pinned": false,
-      "hotRank": 1,
+      "hotRank": 2,
       "date": "2026-12-21",
       "dateLabel": "Dec 2026",
       "votes": 842,
@@ -839,6 +839,92 @@
               "op": true,
               "v": 39,
               "b": "The agents are free; you pay your own model provider. On Claude-based platforms each agent keeps its tier: Opus for strategy and architecture, Sonnet for most specialists, Haiku for light-weight roles."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arch-dotfiles",
+      "author": "u/nine_themes_btw",
+      "flair": "Project",
+      "pinned": false,
+      "hotRank": 1,
+      "date": "2026-12-29",
+      "dateLabel": "Dec 2026",
+      "votes": 764,
+      "title": "[Hyprland] One click recolours my whole Arch desktop: nine themes, from the bar to the login screen",
+      "tags": [
+        "archlinux",
+        "hyprland",
+        "waybar",
+        "dotfiles",
+        "ricing",
+        "wofi",
+        "kitty",
+        "Python"
+      ],
+      "links": [
+        {
+          "label": "GitHub repo",
+          "url": "https://github.com/8ven0m8/Arch_DotFiles"
+        }
+      ],
+      "gallery": [
+        {
+          "src": "/images/arch-dotfiles.webp",
+          "alt": "Kanagawa theme on the Hyprland desktop: orange-framed terminal and Thunar windows over a Great Wave wallpaper, with a thin Waybar along the top",
+          "caption": "Kanagawa"
+        },
+        {
+          "src": "/images/arch-dotfiles-cyberpunk.webp",
+          "alt": "Cyberpunk theme: yellow-accented terminal and file manager over a neon city street wallpaper",
+          "caption": "Cyberpunk, same desktop"
+        },
+        {
+          "src": "/images/arch-dotfiles-clock.webp",
+          "alt": "Clock tray open under the bar, showing a daylight world map, world clocks and a calendar",
+          "caption": "The clock tray"
+        }
+      ],
+      "body": "\n<p><strong>Arch_DotFiles</strong> is my Hyprland desktop for Arch Linux. It has nine colour themes, and one click recolours the bar, its trays, notifications, launcher, power menu, lock screen, login screen, GTK apps, Firefox, Brave and VSCodium together. (Firefox, VSCodium, Brave and the login screen need a one-time setup.)</p>\n<h3>The themes</h3>\n<p>Arch, Catppuccin, Cyberpunk, Evergreen, Kanagawa, Monochrome, Ocean, Sakura and Vintage. A theme is one file of colour definitions in <code>~/.config/waybar/themes</code>: copy one, change its colours and it shows up in the theme tray.</p>\n<h3>What's in it</h3>\n<ul>\n  <li><strong>Compositor:</strong> Hyprland 0.57 or newer, configured in Lua</li>\n  <li><strong>Bar:</strong> Waybar. Everything on it opens a tray that slides out from under it</li>\n  <li><strong>Terminal and shell:</strong> kitty with JetBrains Mono, bash with a Starship prompt</li>\n  <li><strong>Launcher and files:</strong> wofi and Thunar</li>\n  <li><strong>Notifications:</strong> swaync</li>\n  <li><strong>Lock, idle, login, power:</strong> hyprlock, hypridle, a matching SDDM theme and wlogout</li>\n  <li><strong>Wallpapers and clipboard:</strong> awww and cliphist</li>\n  <li><strong>Editor theme:</strong> a VSCodium theme based on Catppuccin's</li>\n</ul>\n<h3>Scripts worth a look</h3>\n<ul>\n  <li><code>themes.py</code> applies a theme across the desktop</li>\n  <li><code>traymenu.py</code> and friends are the trays, in Python and GTK 3: themes, wallpapers, displays (layout, resolution, scale, HDR, night light), clock with world clocks and a live daylight map, keep awake, Wi-Fi, Bluetooth, sound, battery, CPU and memory, and webcam</li>\n  <li><code>archfetch</code> plays an animated Arch logo when a terminal opens</li>\n  <li><code>tools/dotsync</code> copies my live config into the repo with the private parts taken out, shows the changes and asks before pushing</li>\n</ul>\n<h3>Keybinds</h3>\n<ul>\n  <li><code>SUPER+Q</code> terminal, <code>SUPER+E</code> files, <code>SUPER+R</code> launcher, <code>SUPER+C</code> close</li>\n  <li><code>SUPER+F</code> float or tile, <code>SUPER+SHIFT+F</code> fullscreen</li>\n  <li><code>SUPER+B</code> clipboard history, <code>SUPER+S</code> screenshot of an area</li>\n  <li><code>SUPER+M</code> power menu, <code>SUPER+SHIFT+L</code> lock</li>\n  <li><code>SUPER+W</code> next wallpaper</li>\n  <li><code>SUPER+ALT+W</code> / <code>T</code> / <code>D</code> wallpaper, theme and display trays</li>\n</ul>\n<h3>Install</h3>\n<p>You need an up-to-date Arch Linux, a normal user with <code>sudo</code>, and about 3&nbsp;GB free for packages on a bare system (900&nbsp;MB more for all the wallpapers).</p>\n<ul>\n  <li><code>git clone https://github.com/8ven0m8/Arch_DotFiles.git</code></li>\n  <li><code>cd Arch_DotFiles</code></li>\n  <li><code>./install.sh</code> (as your normal user, not with <code>sudo</code>)</li>\n</ul>\n<p>It installs the packages, backs up the files it replaces to <code>~/.config-backup-&lt;date&gt;</code>, copies the config, turns on Bluetooth and power profiles, and asks about the login screen, Firefox, VSCodium and the wallpapers. Then log out, choose <strong>Hyprland</strong> and press <code>SUPER+W</code>. The <a href=\"https://github.com/8ven0m8/Arch_DotFiles#readme\" target=\"_blank\" rel=\"noopener noreferrer\">README</a> covers installing one part at a time and going back.</p>\n<h3>Current status</h3>\n<p>First pushed to GitHub on 29 December 2026. I made it on a Dell XPS 13 Plus (9320). The webcam tray is for laptops whose camera needs libcamera and the battery charge limit needs a driver that supports it; the rest isn't tied to that laptop. The wallpapers belong to their artists, so the repo links to their sources instead of storing them.</p>",
+      "comments": [
+        {
+          "a": "u/dash_syu_and_pray",
+          "v": 96,
+          "b": "Does a theme switch touch the terminal too, or just the GTK stuff?",
+          "r": [
+            {
+              "a": "u/nine_themes_btw",
+              "op": true,
+              "v": 71,
+              "b": "<code>kitty.conf</code> keeps its own colours, so kitty isn't on the list (the archfetch logo inside it does follow the theme). The bar, trays, notifications, launcher, power menu, lock and login screens, window borders, cava and GTK apps are."
+            }
+          ]
+        },
+        {
+          "a": "u/coffee_machine",
+          "v": 63,
+          "b": "I have a config I spent three weekends on. Is your installer going to eat it?",
+          "r": [
+            {
+              "a": "u/nine_themes_btw",
+              "op": true,
+              "v": 58,
+              "b": "It saves every file it replaces in <code>~/.config-backup-&lt;date&gt;</code> first. Copy them back if you want your old setup. You can also skip the installer and take only what you want from <code>home/</code>."
+            }
+          ]
+        },
+        {
+          "a": "u/scale_factor_1_25",
+          "v": 41,
+          "b": "How are you handling multiple monitors? Hand-edited monitor lines?",
+          "r": [
+            {
+              "a": "u/nine_themes_btw",
+              "op": true,
+              "v": 37,
+              "b": "No. Every screen starts in its best mode with auto position and scale. Click the middle of the bar (or <code>SUPER+ALT+D</code>) to change layout, resolution or scale."
             }
           ]
         }
